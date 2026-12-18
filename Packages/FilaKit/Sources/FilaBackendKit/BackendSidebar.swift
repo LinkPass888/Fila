@@ -18,6 +18,7 @@ public struct SidebarRow: Sendable, Hashable {
     public enum Kind: Sendable, Hashable {
         case root, bootstrap, home, bootstrapHome, pictures, inbox, trash
         case applications, library, appData, containers, media
+        case appGroup, systemData, systemGroup
         case mount(readOnly: Bool)
         case favorite
         case named(String)

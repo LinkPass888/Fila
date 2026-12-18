@@ -16,7 +16,8 @@ final class LocalApplicationCatalog {
     static let dataRoot = "/var/mobile/Containers/Data/Application"
     static let daemonRoot = "/var/mobile/Containers/Data/InternalDaemon"
     static let pluginRoot = "/var/mobile/Containers/Data/PluginKitPlugin"
-    static let dataRoots: Set<String> = [dataRoot, daemonRoot, pluginRoot]
+    static let appGroupRoot = "/var/mobile/Containers/Shared/AppGroup"
+    static let dataRoots: Set<String> = [dataRoot, daemonRoot, pluginRoot, appGroupRoot]
     static let bundleRoot = "/var/containers/Bundle/Application"
 
     private struct AppInfo {

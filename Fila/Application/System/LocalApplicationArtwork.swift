@@ -46,6 +46,18 @@ final class LocalApplicationArtwork: ApplicationArtwork {
     }
 }
 
+@objc private protocol ApplicationProxyClass {
+    static func applicationProxyForIdentifier(_ identifier: String) -> NSObject?
+}
+
+@objc private protocol ApplicationProxyIcon {
+    @objc(applicationIconImageForFormat:scale:)
+    func iconImage(format: Int32, scale: CGFloat) -> UIImage?
+    @objc(applicationIconImageForFormat:)
+    func iconImage(format: Int32) -> UIImage?
+    var iconsOfAllSizes: NSDictionary? { get }
+}
+
 @objc private protocol PrivateApplicationIcon {
     static func _applicationIconImageForBundleIdentifier(
         _ identifier: String, format: Int32, scale: CGFloat,
@@ -103,8 +115,11 @@ private enum LocalApplicationIconRenderer {
             // both from an identifier that cannot exist.
             let unknown = "wiki.qaq.fila.no-such-application"
             placeholderFingerprints[scale] = Set(
-                [privateIcon(unknown, scale: scale)?.pngData(), render(unknown, scale: scale)?.pngData()]
-                    .compactMap { $0 },
+                [
+                    proxyIcon(unknown, scale: scale)?.pngData(),
+                    privateIcon(unknown, scale: scale)?.pngData(),
+                    render(unknown, scale: scale)?.pngData(),
+                ].compactMap { $0 },
             )
         }
         guard let data = image.pngData() else { return false }
@@ -113,16 +128,59 @@ private enum LocalApplicationIconRenderer {
 
     // ISIcon renders from the app bundle itself, which the sandbox cannot
     // read for user apps under /var/containers, so it returns the generic
-    // placeholder for everything but system apps. UIKit's private lookup
-    // is served by iconservicesd and resolves user apps too; ISIcon stays
-    // as the fallback for identifiers the private lookup does not know.
+    // placeholder for everything but system apps. LSApplicationProxy is
+    // served by LaunchServices and resolves user apps too (the route
+    // WQManager takes first); UIKit's private lookup and ISIcon stay as
+    // fallbacks for identifiers the proxy does not know.
     private static func renderCandidate(_ identifier: String, scale: CGFloat) -> UIImage? {
+        if let image = proxyIcon(identifier, scale: scale),
+           !isPlaceholder(image, scale: scale)
+        {
+            return image
+        }
         if let image = privateIcon(identifier, scale: scale),
            !isPlaceholder(image, scale: scale)
         {
             return image
         }
         return render(identifier, scale: scale)
+    }
+
+    private static let proxyAvailable: Bool = {
+        dlopen("/System/Library/Frameworks/MobileCoreServices.framework/MobileCoreServices", RTLD_NOW) != nil
+            || dlopen("/System/Library/Frameworks/CoreServices.framework/CoreServices", RTLD_NOW) != nil
+    }()
+
+    private static func proxyIcon(_ identifier: String, scale: CGFloat) -> UIImage? {
+        guard proxyAvailable,
+              let proxyClass = NSClassFromString("LSApplicationProxy"),
+              let proxy = unsafeBitCast(proxyClass, to: ApplicationProxyClass.Type.self)
+              .applicationProxyForIdentifier(identifier)
+        else { return nil }
+        let icon = unsafeBitCast(proxy, to: ApplicationProxyIcon.self)
+        if proxy.responds(to: #selector(getter: ApplicationProxyIcon.iconsOfAllSizes)),
+           let sizes = icon.iconsOfAllSizes
+        {
+            let largest = sizes.allValues
+                .compactMap { $0 as? Data }
+                .max { $0.count < $1.count }
+            if let largest, let image = UIImage(data: largest, scale: scale) {
+                return image.withRenderingMode(.alwaysOriginal)
+            }
+        }
+        for format: Int32 in [10, 8, 2, 0, 1] {
+            if proxy.responds(to: #selector(ApplicationProxyIcon.iconImage(format:scale:))),
+               let image = icon.iconImage(format: format, scale: scale)
+            {
+                return image
+            }
+            if proxy.responds(to: #selector(ApplicationProxyIcon.iconImage(format:))),
+               let image = icon.iconImage(format: format)
+            {
+                return image
+            }
+        }
+        return nil
     }
 
     private static func privateIcon(_ identifier: String, scale: CGFloat) -> UIImage? {

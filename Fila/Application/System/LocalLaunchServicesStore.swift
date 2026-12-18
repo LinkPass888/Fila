@@ -264,6 +264,7 @@ enum LocalLaunchServicesStore {
             "/var/mobile/Containers/Data/Application/",
             "/var/mobile/Containers/Data/InternalDaemon/",
             "/var/mobile/Containers/Data/PluginKitPlugin/",
+            "/var/mobile/Containers/Shared/AppGroup/",
         ]
         guard let root = roots.first(where: { path.hasPrefix($0) }) else { return nil }
         let uuid = String(path.dropFirst(root.count))
