@@ -46,6 +46,12 @@ final class LocalApplicationArtwork: ApplicationArtwork {
     }
 }
 
+@objc private protocol PrivateApplicationIcon {
+    static func _applicationIconImageForBundleIdentifier(
+        _ identifier: String, format: Int32, scale: CGFloat,
+    ) -> UIImage?
+}
+
 @objc private protocol SystemIcon {
     init?(bundleIdentifier: String)
     func prepareImage(forDescriptor descriptor: AnyObject) -> NSObject?
@@ -73,14 +79,14 @@ private enum LocalApplicationIconRenderer {
     // it does not know is fingerprinted once per scale so extension and
     // daemon identifiers can fall back to their host application's icon.
     private static let lock = NSLock()
-    private static var placeholderFingerprints: [CGFloat: Data?] = [:]
+    private static var placeholderFingerprints: [CGFloat: Set<Data>] = [:]
 
     static func image(for identifier: String, scale: CGFloat) -> UIImage? {
         lock.lock()
         defer { lock.unlock() }
         var candidate = identifier
         while true {
-            if let image = render(candidate, scale: scale),
+            if let image = renderCandidate(candidate, scale: scale),
                !isPlaceholder(image, scale: scale)
             {
                 return image
@@ -93,10 +99,37 @@ private enum LocalApplicationIconRenderer {
 
     private static func isPlaceholder(_ image: UIImage, scale: CGFloat) -> Bool {
         if placeholderFingerprints[scale] == nil {
-            placeholderFingerprints[scale] = render("wiki.qaq.fila.no-such-application", scale: scale)?.pngData()
+            // Each render path has its own generic placeholder; fingerprint
+            // both from an identifier that cannot exist.
+            let unknown = "wiki.qaq.fila.no-such-application"
+            placeholderFingerprints[scale] = Set(
+                [privateIcon(unknown, scale: scale)?.pngData(), render(unknown, scale: scale)?.pngData()]
+                    .compactMap { $0 },
+            )
         }
-        guard let fingerprint = placeholderFingerprints[scale] ?? nil else { return false }
-        return image.pngData() == fingerprint
+        guard let data = image.pngData() else { return false }
+        return placeholderFingerprints[scale]?.contains(data) == true
+    }
+
+    // ISIcon renders from the app bundle itself, which the sandbox cannot
+    // read for user apps under /var/containers, so it returns the generic
+    // placeholder for everything but system apps. UIKit's private lookup
+    // is served by iconservicesd and resolves user apps too; ISIcon stays
+    // as the fallback for identifiers the private lookup does not know.
+    private static func renderCandidate(_ identifier: String, scale: CGFloat) -> UIImage? {
+        if let image = privateIcon(identifier, scale: scale),
+           !isPlaceholder(image, scale: scale)
+        {
+            return image
+        }
+        return render(identifier, scale: scale)
+    }
+
+    private static func privateIcon(_ identifier: String, scale: CGFloat) -> UIImage? {
+        let selector = #selector(PrivateApplicationIcon._applicationIconImageForBundleIdentifier(_:format:scale:))
+        guard UIImage.responds(to: selector) else { return nil }
+        return unsafeBitCast(UIImage.self, to: PrivateApplicationIcon.Type.self)
+            ._applicationIconImageForBundleIdentifier(identifier, format: 0, scale: scale)
     }
 
     private static func render(_ identifier: String, scale: CGFloat) -> UIImage? {

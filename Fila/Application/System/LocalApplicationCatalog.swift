@@ -195,11 +195,21 @@ final class LocalApplicationCatalog {
     private func metadataIdentifier(at path: String) async -> String? {
         let metadataPath = path + "/.com.apple.mobile_container_manager.metadata.plist"
         guard let data = try? await FileSession.shared.read(metadataPath, limit: 64 * 1024),
-              let plist = try? PropertyListSerialization.propertyList(from: data, options: [], format: nil) as? [String: Any],
-              let identifier = (plist["MCMMetadataIdentifier"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
-              !identifier.isEmpty
+              let plist = try? PropertyListSerialization.propertyList(from: data, options: [], format: nil) as? [String: Any]
         else { return nil }
-        return identifier
+        // iOS 26/27 dropped MCMMetadataIdentifier for app containers, but
+        // daemon and plugin containers may still carry the identifier
+        // under another key; accept any bundle-identifier-shaped value.
+        if let identifier = (plist["MCMMetadataIdentifier"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
+           !identifier.isEmpty
+        {
+            return identifier
+        }
+        return plist.values
+            .compactMap { ($0 as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter(Self.looksLikeBundleIdentifier)
+            .sorted()
+            .first
     }
 
     private func preferencesIdentifier(at path: String) async -> String? {
@@ -210,7 +220,7 @@ final class LocalApplicationCatalog {
             .filter(Self.looksLikeBundleIdentifier)
             .sorted()
         if let name = names.first { return name }
-        for directory in ["/Library/HTTPStorages", "/Library/WebKit", "/Library/SplashBoard/Snapshots"] {
+        for directory in ["", "/Library/Caches", "/Library/Application Support", "/Library/HTTPStorages", "/Library/WebKit", "/Library/SplashBoard/Snapshots"] {
             let items = await entries(in: path + directory)
             if let match = items
                 .filter({ $0.kind == .directory && Self.looksLikeBundleIdentifier($0.name) })
