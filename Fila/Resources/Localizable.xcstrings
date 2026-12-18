@@ -329,6 +329,88 @@
         }
       }
     },
+    "Uninstalling Fila also deletes everything in the trash." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حذف Fila يحذف أيضًا كل ما في سلة المهملات."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beim Deinstallieren von Fila wird auch alles im Papierkorb gelöscht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uninstalling Fila also deletes everything in the trash."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desinstalar Fila también elimina todo lo que hay en la papelera."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La désinstallation de Fila supprime aussi tout le contenu de la corbeille."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disinstallando Fila viene eliminato anche tutto ciò che si trova nel cestino."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fila をアンインストールすると、ゴミ箱の中身もすべて削除されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fila를 삭제하면 휴지통 안의 모든 항목도 함께 삭제됩니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desinstalar o Fila também exclui tudo o que estiver na lixeira."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "При удалении Fila всё содержимое корзины также будет удалено."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gỡ cài đặt Fila cũng sẽ xóa mọi thứ trong thùng rác."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "卸载 Fila 会连同删除废纸篓里的全部内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解除安裝 Fila 會連同刪除垃圾桶裡的全部內容。"
+          }
+        }
+      }
+    },
     "“%@” already exists at the destination. Rename it or choose another folder." : {
       "localizations" : {
         "ar" : {

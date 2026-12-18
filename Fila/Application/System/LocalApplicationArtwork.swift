@@ -1,5 +1,6 @@
 import Darwin
 import FilaBackendUI
+import FilaLog
 import ObjectiveC
 import UIKit
 
@@ -77,6 +78,11 @@ final class LocalApplicationArtwork: ApplicationArtwork {
     func prepareImage(forDescriptor descriptor: AnyObject) -> NSObject?
 }
 
+@objc private protocol BundleIcon {
+    init?(bundleURL: URL)
+    func prepareImage(forDescriptor descriptor: AnyObject) -> NSObject?
+}
+
 @objc private protocol SystemIconDescriptor {
     init?(size: CGSize, scale: CGFloat)
     var shouldApplyMask: Bool { get set }
@@ -100,6 +106,7 @@ private enum LocalApplicationIconRenderer {
     // daemon identifiers can fall back to their host application's icon.
     private static let lock = NSLock()
     private static var placeholderFingerprints: [CGFloat: Set<Data>] = [:]
+    private static var loggedFailures: Set<String> = []
 
     static func image(for identifier: String, scale: CGFloat) -> UIImage? {
         lock.lock()
@@ -112,7 +119,12 @@ private enum LocalApplicationIconRenderer {
                 return image
             }
             let components = candidate.split(separator: ".")
-            guard components.count > 2 else { return nil }
+            guard components.count > 2 else {
+                if loggedFailures.insert(identifier).inserted {
+                    FilaLog.warning("icon: no route produced an icon for \(identifier)")
+                }
+                return nil
+            }
             candidate = components.dropLast().joined(separator: ".")
         }
     }
@@ -198,7 +210,83 @@ private enum LocalApplicationIconRenderer {
                 return image
             }
         }
+        if let image = bundleIcon(identifier, scale: scale),
+           let accepted = acceptable(image, scale: scale, checkPlaceholder: true)
+        {
+            return accepted
+        }
         return render(identifier, scale: scale)
+    }
+
+    // Last route that can still produce a real icon: read the app bundle
+    // itself. The proxy knows where it lives, and with the sandbox escape
+    // active the bundle is readable, so ISBundleIcon (which handles
+    // Assets.car) and loose icon files both work.
+    private static func bundleIcon(_ identifier: String, scale: CGFloat) -> UIImage? {
+        guard proxyAvailable,
+              let proxyClass = NSClassFromString("LSApplicationProxy"),
+              let proxy = unsafeBitCast(proxyClass, to: ApplicationProxyClass.Type.self)
+              .applicationProxyForIdentifier(identifier)
+        else { return nil }
+        var bundleURL: URL?
+        if proxy.responds(to: NSSelectorFromString("bundleURL")) {
+            bundleURL = proxy.value(forKey: "bundleURL") as? URL
+        }
+        if bundleURL == nil, proxy.responds(to: NSSelectorFromString("bundlePath")),
+           let path = proxy.value(forKey: "bundlePath") as? String
+        {
+            bundleURL = URL(fileURLWithPath: path)
+        }
+        guard let bundleURL else { return nil }
+        if isAvailable,
+           let iconClass = NSClassFromString("ISBundleIcon"),
+           let descriptorClass = NSClassFromString("ISImageDescriptor"),
+           let icon = unsafeBitCast(iconClass, to: BundleIcon.Type.self).init(bundleURL: bundleURL),
+           let descriptor = unsafeBitCast(descriptorClass, to: SystemIconDescriptor.Type.self)
+           .init(size: CGSize(width: 60, height: 60), scale: scale)
+        {
+            descriptor.shouldApplyMask = true
+            if let rendered = icon.prepareImage(forDescriptor: descriptor) {
+                let image = unsafeBitCast(rendered, to: SystemIconImage.self)
+                let cgImage: CGImage? = if rendered.responds(to: #selector(getter: SystemIconImage.cgImage)) {
+                    image.cgImage
+                } else if rendered.responds(to: #selector(getter: SystemIconImage.legacyCGImage)) {
+                    image.legacyCGImage
+                } else {
+                    nil
+                }
+                if let cgImage {
+                    return UIImage(cgImage: cgImage, scale: scale, orientation: .up)
+                }
+            }
+        }
+        return looseIconFile(in: bundleURL)
+    }
+
+    private static func looseIconFile(in bundleURL: URL) -> UIImage? {
+        guard let data = try? Data(contentsOf: bundleURL.appendingPathComponent("Info.plist")),
+              let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any]
+        else { return nil }
+        var names: [String] = []
+        if let icons = plist["CFBundleIcons"] as? [String: Any],
+           let primary = icons["CFBundlePrimaryIcon"] as? [String: Any],
+           let files = primary["CFBundleIconFiles"] as? [String]
+        {
+            names += files
+        }
+        if let files = plist["CFBundleIconFiles"] as? [String] { names += files }
+        if let name = plist["CFBundleIconFile"] as? String { names.append(name) }
+        var best: (size: Int, image: UIImage)?
+        for name in names {
+            for suffix in ["@3x", "@2x", ""] {
+                let file = name.hasSuffix(".png") ? name : name + suffix + ".png"
+                let url = bundleURL.appendingPathComponent(file)
+                guard let data = try? Data(contentsOf: url), let image = UIImage(data: data)
+                else { continue }
+                if best == nil || data.count > best!.size { best = (data.count, image) }
+            }
+        }
+        return best?.image
     }
 
     private typealias SpringBoardIconFunction = @convention(c) (CFString) -> Unmanaged<CFData>?
@@ -237,9 +325,9 @@ private enum LocalApplicationIconRenderer {
             for data in iconDataValues(icon, proxy: proxy, variant: variant) {
                 if let image = renderedImage(from: data),
                    image.size.width == image.size.height, image.size.width >= 256,
-                   let accepted = acceptable(image, scale: scale, checkPlaceholder: checkPlaceholder)
+                   !checkPlaceholder || !isPlaceholder(image, scale: scale)
                 {
-                    return accepted
+                    return image.withRenderingMode(.alwaysOriginal)
                 }
             }
         }

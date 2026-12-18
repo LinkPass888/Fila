@@ -322,7 +322,8 @@ final class FileBrowserViewController: BackendListViewController<FileNode>, TabC
                 symbol: "trash",
                 artwork: "trash-empty-large",
                 title: String(localized: "Trash Is Empty"),
-                detail: String(localized: "Deleted items are moved here so they can be put back."),
+                detail: String(localized: "Deleted items are moved here so they can be put back.")
+                    + " " + String(localized: "Uninstalling Fila also deletes everything in the trash."),
             )
         }
         return .message(symbol: "folder", title: String(localized: "Folder Is Empty"))
@@ -455,6 +456,11 @@ final class FileBrowserViewController: BackendListViewController<FileNode>, TabC
         }]
         if isTruncated {
             facts.append(BrowserFooterView.Fact(text: String(localized: "Not all items shown")) {})
+        }
+        if isTrash {
+            facts.append(BrowserFooterView.Fact(
+                text: String(localized: "Uninstalling Fila also deletes everything in the trash."),
+            ) {})
         }
         if let volume {
             let showVolume: () -> Void = { [weak self] in
