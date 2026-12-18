@@ -49,10 +49,28 @@ public final class LocalFileService: LocalFileAccess, @unchecked Sendable {
     }
 
     static func probeReach(container: String = NSHomeDirectory()) -> LocalReach {
-        let directory = URL(fileURLWithPath: container, isDirectory: true).deletingLastPathComponent()
-        guard let handle = opendir(directory.path) else { return .container }
-        closedir(handle)
-        return .user
+        // Opening the container's parent is not proof of reach: a
+        // certificate-signed sandboxed install can open
+        // Containers/Data/Application yet is refused everywhere else,
+        // which misread as .user and disabled the escape entirely.
+        // Listing /var/mobile is the decisive test on device; other
+        // layouts (tests, macOS) keep the parent probe.
+        let directory: String
+        if container.hasPrefix("/var/mobile/Containers/Data/Application/") {
+            directory = "/var/mobile"
+        } else {
+            directory = URL(fileURLWithPath: container, isDirectory: true)
+                .deletingLastPathComponent().path
+        }
+        guard let handle = opendir(directory) else { return .container }
+        defer { closedir(handle) }
+        while let entry = readdir(handle) {
+            let name = withUnsafeBytes(of: entry.pointee.d_name) { bytes in
+                String(decoding: bytes.prefix { $0 != 0 }, as: UTF8.self)
+            }
+            if name != "." && name != ".." { return .user }
+        }
+        return .container
     }
 
     public func closeDirectory(cursor: UInt64) async throws {
