@@ -1,8 +1,11 @@
 # Bundled notices
 
 Settings → About Fila → Licenses follows iGhostVT's component list and selectable
-full-text reader, adapted to UIKit. Fila's own code stays MIT; third-party code
-and fonts retain their respective licenses.
+full-text reader, adapted to UIKit. This fork is distributed under
+`GPL-3.0-or-later` because it incorporates GPL-3.0-or-later sandbox-escape code
+from hotd0g and worse_query (see
+[../THIRD_PARTY_LICENSES/README.md](../THIRD_PARTY_LICENSES/README.md)); other
+third-party code and fonts retain their respective licenses.
 
 `Scripts/collect-licenses.py` runs after Build Web UI, offline, on every app
 build. It collects Fila's LICENSE, notices in every resolved Swift checkout

@@ -2,7 +2,7 @@
 
 // Single source of truth for the minimum OS across every product target.
 // `make check` fails if either lands in project.pbxproj instead.
-IPHONEOS_DEPLOYMENT_TARGET = 15.0
+IPHONEOS_DEPLOYMENT_TARGET = 18.0
 MACOSX_DEPLOYMENT_TARGET = 13.0
 
 // The asset catalogue's icon set, named here rather than in the pbxproj for the

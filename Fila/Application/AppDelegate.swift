@@ -1,12 +1,19 @@
 import AlertController
 import FilaBackendKit
 import FilaBackendUI
+import FilaClient
 import FilaLog
 import FilaTerminal
 import UIKit
 
 final class AppDelegate: UIResponder, UIApplicationDelegate {
     func application(_: UIApplication, didFinishLaunchingWithOptions _: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        if SandboxEscape.isEnabled {
+            let roots = SandboxTokenStore.consumeSavedTokens()
+            if !roots.isEmpty {
+                FilaLog.info("sandbox escape: restored \(roots.count) token path(s)")
+            }
+        }
         do { try TerminalTemporaryFiles.cleanup() }
         catch { FilaLog.error("Terminal configuration cleanup failed: \(error)") }
         BrowserTabStore.launchedAt = Date()

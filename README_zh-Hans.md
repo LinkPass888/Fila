@@ -22,11 +22,20 @@
 | [roothide](https://github.com/roothide) 引导环境 | `iphoneos-arm64e` `.deb` | Root 访问 |
 | Rootless 引导环境（`/var/jb`） | `iphoneos-arm64` `.deb` | Root 访问 |
 | TrollStore | `Fila_<version>.tipa` | `mobile` 用户有权访问的文件 |
-| AltStore、SideStore 或 Sideloadly | `Fila_<version>.ipa` | Fila 自己的文件、你导入的文件以及网络共享 |
+| AltStore、SideStore 或 Sideloadly | `Fila_<version>.ipa` | Fila 自己的文件、你导入的文件、网络共享，以及在 iOS 18.0 – 27.4 Beta 1 上通过沙盒逃逸访问的路径 |
 
-需要 iOS 15 或更高版本。`.deb` 除应用外还会安装 root 守护进程、归档辅助程序，以及按需启动守护进程的 launchd 任务。Fila 的 root 权限来自该守护进程，因此仅包含应用本体的 `.tipa` 和 `.ipa` 没有 root 权限。`.ipa` 在构建时不包含特权、应用程序和音乐模块，因此不含任何私有 API。
+需要 iOS 18 或更高版本。`.deb` 除应用外还会安装 root 守护进程、归档辅助程序，以及按需启动守护进程的 launchd 任务。Fila 的 root 权限来自该守护进程，因此仅包含应用本体的 `.tipa` 和 `.ipa` 没有 root 权限。`.ipa` 在构建时不包含特权、应用程序和音乐模块；在受支持的系统上，它可以通过下方的沙盒逃逸获得文件访问。
 
 侧载时，请为 Fila、其「文件」扩展以及「存储到 Fila」扩展配置同一 App Group。
+
+## 沙盒逃逸
+
+在 iOS/iPadOS 18.0 – 27.4 Beta 1（27.4.0 视为 27.4 Beta 1）上，侧载的 `.ipa` 可以启用沙盒逃逸，访问 Fila 容器之外由 `mobile` 拥有的路径。打开设置 → 沙盒逃逸选择后端：
+
+- **hotd0g**（默认）：支持 iOS/iPadOS 18.0 – 27.4 Beta 1，无需 App Group；还可导入由 [blobswap](https://github.com/YangJiiii/blobswap) 辅助应用签发的 Token，无需 hotd0g XPC 链即可打开其覆盖的路径。
+- **worse_query**：支持 iOS/iPadOS 26.0 – 27.4 Beta 1，需要包含 App Group 的描述文件。
+
+在不受支持的 iOS 版本或逃逸不可用时，Fila 会安全回退，仍只能访问自己的 Documents 文件夹。`.deb` 和 `.tipa` 不使用沙盒逃逸。
 
 ## 功能
 
@@ -99,9 +108,13 @@ make install          # 为已连接的设备构建并更新安装
 
 贡献说明见 [AGENTS.md](AGENTS.md)。
 
+## 致谢
+
+本 fork 基于 [hotd0g](https://github.com/lostfnm/hotd0g)（Simon Münch）、[worse_query](https://github.com/forcequitOS/worse_query)（Taj C）和 [blobswap](https://github.com/YangJiiii/blobswap)。相关声明记录在 [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES/README.md)。
+
 ## 许可证
 
-Fila 使用 [MIT 许可证](LICENSE)。
+Fila 以 [GNU 通用公共许可证第 3 版或更高版本](LICENSE) 分发。第三方声明见 [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES/README.md)。
 
 `.deb` 软件包不适用于 App Store。
 

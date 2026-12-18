@@ -39,7 +39,7 @@ env:
   # higher one, which is the failure the packaging notes describe as "a plist
   # change that does not take". The floor carries the counter past the old
   # workflow's last run. Raise it, never lower it.
-  BUILD_NUMBER_FLOOR: "100"
+  BUILD_NUMBER_FLOOR: "300"
 
 jobs:
   test:

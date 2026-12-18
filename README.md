@@ -22,11 +22,20 @@ Packages are also on [GitHub Releases](https://github.com/owngoal-dev/Fila/relea
 | [roothide](https://github.com/roothide) bootstrap | `iphoneos-arm64e` `.deb` | Root access |
 | Rootless bootstrap (`/var/jb`) | `iphoneos-arm64` `.deb` | Root access |
 | TrollStore | `Fila_<version>.tipa` | Files the `mobile` user can reach |
-| AltStore, SideStore, or Sideloadly | `Fila_<version>.ipa` | Fila’s own files, files you import, and network shares |
+| AltStore, SideStore, or Sideloadly | `Fila_<version>.ipa` | Fila’s own files, files you import, network shares, and sandbox-escaped paths on iOS 18.0 – 27.4 Beta 1 |
 
-Requires iOS 15 or later. The `.deb` installs the app together with a root daemon, an archive helper, and a launchd job that starts the daemon on demand. That daemon is what gives Fila root access, so the `.tipa` and `.ipa`, which carry the app alone, do not have it. The `.ipa` is built without the privileged, Applications and Music modules, so it contains no private API.
+Requires iOS 18 or later. The `.deb` installs the app together with a root daemon, an archive helper, and a launchd job that starts the daemon on demand. That daemon is what gives Fila root access, so the `.tipa` and `.ipa`, which carry the app alone, do not have it. The `.ipa` is built without the privileged, Applications and Music modules; on supported systems it can instead enable the sandbox escape described below.
 
 When sideloading, provision the same App Group for Fila, its Files extension, and its Save to Fila extension.
+
+## Sandbox escape
+
+On iOS/iPadOS 18.0 – 27.4 Beta 1 (27.4.0 is treated as 27.4 Beta 1), the sideloaded `.ipa` can enable a sandbox escape to reach paths owned by `mobile` outside Fila’s container. Open Settings → Sandbox Escape to choose the backend:
+
+- **hotd0g** (default): works on iOS/iPadOS 18.0 – 27.4 Beta 1 without an App Group. It can also import tokens issued by the [blobswap](https://github.com/YangJiiii/blobswap) helper app to open the covered paths without the hotd0g XPC chain.
+- **worse_query**: available on iOS/iPadOS 26.0 – 27.4 Beta 1 and requires a provisioning profile that includes an App Group.
+
+Outside the supported iOS range, or when the escape is unavailable, Fila fails closed and remains limited to its own Documents folder. The `.deb` and `.tipa` do not use the sandbox escape.
 
 ## Features
 
@@ -97,9 +106,13 @@ make install          # build for a connected device and update it
 
 Contributor notes are in [AGENTS.md](AGENTS.md).
 
+## Acknowledgements
+
+This fork builds on [hotd0g](https://github.com/lostfnm/hotd0g) by Simon Münch, [worse_query](https://github.com/forcequitOS/worse_query) by Taj C, and [blobswap](https://github.com/YangJiiii/blobswap). Their notices are recorded in [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES/README.md).
+
 ## License
 
-Fila is available under the [MIT License](LICENSE).
+Fila is distributed under the [GNU General Public License v3.0 or later](LICENSE). Third-party notices are in [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES/README.md).
 
 The `.deb` packages are not for the App Store.
 

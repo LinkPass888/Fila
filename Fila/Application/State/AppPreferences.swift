@@ -1,4 +1,5 @@
 import FilaBackendKit
+import FilaClient
 import FilaLog
 import Foundation
 
@@ -46,7 +47,10 @@ final class AppPreferences {
         if case .local(.container) = session.hello?.backend { return session.local.rootPath }
         switch launchLocation {
         case .root: return session.local.rootPath
-        case .home: return FileManager.default.fileExists(atPath: "/var/mobile") ? "/var/mobile" : session.local.rootPath
+        case .home:
+            return SandboxEscape.isEnabled || FileManager.default.fileExists(atPath: "/var/mobile")
+                ? "/var/mobile"
+                : session.local.rootPath
         case .lastVisited: return session.lastDirectoryPath
         case let .folder(path): return path
         }

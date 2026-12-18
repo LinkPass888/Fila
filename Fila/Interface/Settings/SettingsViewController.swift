@@ -7,9 +7,10 @@ import UIKit
 
 final class SettingsViewController: UIViewController {
     private enum Page { case main, about }
-    private enum Section: Hashable { case groups, operations, connectivity, branding, about, backends }
+    private enum Section: Hashable { case groups, operations, connectivity, escape, about, branding }
     private enum Row: Hashable {
         case general, sharing, servers, about, tasks, log, version, daemon, protocolVersion, installRoot, license
+        case sandboxEscape
         case backend(String)
     }
 
@@ -76,11 +77,13 @@ final class SettingsViewController: UIViewController {
         var snapshot = NSDiffableDataSourceSnapshot<Section, Row>()
         switch page {
         case .main:
-            snapshot.appendSections([.groups, .operations, .connectivity, .about, .branding])
+            let showsEscape = LocalFileService.processReach == .container
+            snapshot.appendSections([.groups, .operations, .connectivity] + (showsEscape ? [.escape] : []) + [.about, .branding])
             let servers: [Row] = BackendComposition.registry.connectionSetups.isEmpty ? [] : [.servers]
             snapshot.appendItems([.general], toSection: .groups)
             snapshot.appendItems([.tasks, .log], toSection: .operations)
             snapshot.appendItems([.sharing] + servers, toSection: .connectivity)
+            if showsEscape { snapshot.appendItems([.sandboxEscape], toSection: .escape) }
             snapshot.appendItems([.version, .about, .license], toSection: .about)
         case .about:
             snapshot.appendSections([.about, .backends])
@@ -110,6 +113,7 @@ final class SettingsViewController: UIViewController {
         case .about: configureDisclosure(cell, title: String(localized: "Details"))
         case .log: configureDisclosure(cell, title: String(localized: "Log"))
         case .license: configureDisclosure(cell, title: String(localized: "Open Source Licenses"))
+        case .sandboxEscape: configureDisclosure(cell, title: String(localized: "Sandbox Escape"))
         case .version: configureFact(cell, title: String(localized: "Version"), value: Self.version(of: .main))
         case .daemon: configureFact(cell, title: String(localized: "Daemon"), value: daemonState)
         case .protocolVersion:
@@ -145,6 +149,7 @@ final class SettingsViewController: UIViewController {
         case .connectivity: String(localized: "Connectivity")
         case .backends: String(localized: "Backends")
         case .about: String(localized: "About")
+        case .escape: nil
         }
     }
 
@@ -167,13 +172,14 @@ final class SettingsViewController: UIViewController {
 
 extension SettingsViewController: UICollectionViewDelegate {
     func collectionView(_: UICollectionView, shouldSelectItemAt indexPath: IndexPath) -> Bool {
-        [.general, .sharing, .servers, .about, .license, .log, .tasks].contains(dataSource.itemIdentifier(for: indexPath))
+        [.general, .sharing, .servers, .about, .license, .log, .tasks, .sandboxEscape].contains(dataSource.itemIdentifier(for: indexPath))
     }
 
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         collectionView.deselectItem(at: indexPath, animated: true)
         switch dataSource.itemIdentifier(for: indexPath) {
         case .general: navigationController?.pushViewController(GeneralSettingsViewController(), animated: true)
+        case .sandboxEscape: navigationController?.pushViewController(SandboxEscapeViewController(), animated: true)
         case .sharing: navigationController?.pushViewController(FileSharingViewController(), animated: true)
         case .tasks: navigationController?.pushViewController(TransfersViewController(), animated: true)
         case .license: navigationController?.pushViewController(LicensesViewController(), animated: true)

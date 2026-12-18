@@ -1,5 +1,10 @@
 # Dependency license review — 2026-09-05
 
+Fork note (2026-12-18): this fork incorporates hotd0g and worse_query, both
+GPL-3.0-or-later, so the combined work is distributed under GPL-3.0-or-later.
+See `THIRD_PARTY_LICENSES/README.md`. The dependency findings below still
+describe the remaining bundled components.
+
 Scope: the Swift pins in `Fila.xcodeproj/.../Package.resolved`, WebUI's production
 npm dependencies, and the contents of libarchive 0.1.1, Runestone 0.3.1 and
 libghostty-spm 1.5.20260903. Exact wrapper revisions and notice hashes are in

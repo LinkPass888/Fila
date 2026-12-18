@@ -282,8 +282,11 @@ public class LocalFileBackend: FileBackend {
         }
         offer(.root, rootPath, .root, checked: false)
         if case let .daemon(installRoot) = backend, !installRoot.isEmpty { offer(.bootstrap, installRoot, .bootstrap) }
-        offer(.mobile, "/var/mobile", .home)
-        offer(.pictures, "/var/mobile/Media/DCIM", .pictures)
+        // The sandbox escape grants these subtrees lazily on first access, so
+        // the existence probe would fail before the grant is issued.
+        let escaping = SandboxEscape.isEnabled
+        offer(.mobile, "/var/mobile", .home, checked: !escaping)
+        offer(.pictures, "/var/mobile/Media/DCIM", .pictures, checked: !escaping)
         offer(.trash, trashDirectory(backend: backend), .trash, checked: false)
         return rows
     }

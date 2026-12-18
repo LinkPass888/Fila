@@ -16,6 +16,11 @@ public final class FilaLocalModule: NSObject, BackendModule {
                 if privileged != nil {
                     FilaLog.warning("local: the process is sandboxed; the privileged module is registered but out of reach and is not used")
                 }
+                if SandboxEscape.isEnabled {
+                    let fullRoot = LocalPreferencesDefaults(defaults: host.defaults)
+                    let access = SandboxEscapingFileAccess(inner: LocalFileService())
+                    return [LocalFileBackend(access: access, storage: fullRoot, environment: environment)]
+                }
                 let container = UserDefaultsStorage<LocalFilePreferences>(defaults: host.defaults, key: "wiki.qaq.fila.local.container")
                 return [SandboxedLocalFileBackend(storage: container, environment: environment)]
             }

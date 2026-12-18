@@ -498,7 +498,7 @@ def check_daemon_budget(root: Path) -> list[str]:
                 if mod not in allowed_imports:
                     line = cleaned.count("\n", 0, m.start()) + 1
                     errors.append(
-                        f"{swift_file.relative_to(root)}:{line}: {rel_dir} must not import {mod} "
+                        f"{swift_file.relative_to(root).as_posix()}:{line}: {rel_dir} must not import {mod} "
                         f"(allowed: {sorted(allowed_imports)})"
                     )
 
@@ -513,7 +513,7 @@ def check_daemon_budget(root: Path) -> list[str]:
                 if mod in DAEMON_FORBIDDEN_IMPORTS:
                     line = cleaned.count("\n", 0, m.start()) + 1
                     errors.append(
-                        f"{swift_file.relative_to(root)}:{line}: daemon-linked {core_mod} must not import {mod}"
+                        f"{swift_file.relative_to(root).as_posix()}:{line}: daemon-linked {core_mod} must not import {mod}"
                     )
 
     return errors
@@ -564,7 +564,7 @@ def check_backend_modules(root: Path) -> list[str]:
             for m in backend_import_re.finditer(cleaned):
                 line = cleaned.count("\n", 0, m.start()) + 1
                 errors.append(
-                    f"{swift_file.relative_to(root)}:{line}: Fila/ shell must not import concrete backend module {m.group(1)}"
+                    f"{swift_file.relative_to(root).as_posix()}:{line}: Fila/ shell must not import concrete backend module {m.group(1)}"
                 )
 
     return errors

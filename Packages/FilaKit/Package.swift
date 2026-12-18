@@ -14,7 +14,7 @@ let package = Package(
     // extractor only walks the app target, so a `String(localized:)` here is
     // invisible to it and an app-catalogue entry for it is pruned as stale.
     defaultLocalization: "en",
-    platforms: [.iOS(.v15), .macOS(.v13), .macCatalyst(.v15)],
+    platforms: [.iOS(.v18), .macOS(.v13), .macCatalyst(.v18)],
     products: [
         .library(name: "FilaProtocol", targets: ["FilaProtocol"]),
         .library(name: "FilaFileOps", type: .static, targets: ["FilaFileOps"]),
@@ -44,7 +44,7 @@ let package = Package(
         // never going to be hand-written here.
         .package(url: "https://github.com/Lakr233/libarchive.xcframework.git", from: "1.0.0"),
         // The terminal emulator, including host-owned generated configuration
-        // storage. Its iOS 15 floor matches this project's deployment target.
+        // storage. Its iOS 18 floor matches this project's deployment target.
         .package(url: "https://github.com/Lakr233/libghostty-spm.git", from: "1.5.20260906"),
         // App-side only, linked by FilaTerminal's UIKit screens. The daemon
         // must never take either: SnapKit and Then are layout and view setup.
@@ -79,6 +79,18 @@ let package = Package(
         // dispatcher over this module and holds no file logic of its own,
         // which is what lets the tests reach every destructive path.
         .target(name: "CTerminalSession"),
+
+        // The sandbox-escape shims (hotd0g, worse_query) and the signature
+        // App Group reader. Objective-C because the escape entry points are
+        // dynamic lookups and XPC/Mach-O work that Swift cannot express
+        // without the same private API; linked only by FilaClient, never by
+        // the daemon.
+        .target(
+            name: "CFilaEscape",
+            path: "Sources/CFilaEscape",
+            publicHeadersPath: "include",
+            cSettings: [.unsafeFlags(["-fobjc-arc"])],
+        ),
         .target(
             name: "FilaFileOps",
             dependencies: ["FilaProtocol", "CRemoveFile", "CTerminalSession"],
@@ -97,7 +109,7 @@ let package = Package(
         // other way round.
         .target(
             name: "FilaClient",
-            dependencies: ["FilaProtocol", "FilaLog", "FilaFileOps", "FilaFormats", "FilaBackendKit"],
+            dependencies: ["FilaProtocol", "FilaLog", "FilaFileOps", "FilaFormats", "FilaBackendKit", "CFilaEscape"],
             swiftSettings: [.swiftLanguageMode(.v5)],
         ),
 
