@@ -10,8 +10,8 @@ third-party code and fonts retain their respective licenses.
 `Scripts/collect-licenses.py` runs after Build Web UI, offline, on every app
 build. It collects Fila's LICENSE, notices in every resolved Swift checkout
 (including nested notices), WebUI's production npm dependencies, and these
-vendored notices. The generated `Fila.app/Licenses.json` travels in all four
-wrappers. It is not linked into filad.
+vendored notices. The generated `Fila.app/Licenses.json` travels in the packaged IPA.
+It is not linked into filad.
 
 Each subdirectory has the full notice and `notice.json` with its source URL,
 content hash and, where available, version. Ghostty's version comes from the

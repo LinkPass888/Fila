@@ -347,14 +347,6 @@ class ArchitectureChecksTests(unittest.TestCase):
         errors = checker.check_no_wrapper_build_flags(self.root)
         self.assertEqual(len(errors), 2, errors)
 
-    def test_debian_maintainer_scripts_pass_and_fail(self):
-        write_text(self.root, "Packaging/DEBIAN/postinst", "#!/bin/sh\n# avoid mkdir -p\nmkdir -m 0755 /var/mobile/Documents\n")
-        self.assertEqual(checker.check_debian_maintainer_scripts(self.root), [])
-
-        write_text(self.root, "Packaging/DEBIAN/postinst", "#!/bin/sh\nmkdir -p /var/mobile/Documents/wiki.qaq.fila\n")
-        errors = checker.check_debian_maintainer_scripts(self.root)
-        self.assertEqual(len(errors), 1, errors)
-
     def test_localization_catalogues_pass_and_fail(self):
         write_text(
             self.root,

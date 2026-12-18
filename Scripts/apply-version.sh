@@ -2,7 +2,7 @@
 
 # Writes the marketing version (and optionally the build number) into
 # Configuration/Version.xcconfig, the single source of truth consumed by the
-# Xcode project, the Debian control file, and the packaged .deb file name.
+# Xcode project and the packaged .ipa file name.
 
 set -Eeuo pipefail
 

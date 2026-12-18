@@ -20,11 +20,10 @@ a zero-false-positive static check:
 8. `project.pbxproj` object ID uniqueness and `productRef` alignment.
 9. No packaging/wrapper compilation flags (`#if SANDBOXED`, etc.) and
    `targetEnvironment(simulator)` confined to `LocalFileService.swift`.
-10. No `mkdir -p` in Debian root maintainer scripts.
-11. Complete `Localizable.xcstrings` registration in `check-extracted-strings.py`,
+10. Complete `Localizable.xcstrings` registration in `check-extracted-strings.py`,
     12-locale translation completeness, and format-specifier parity.
-12. No `MachOFile(` URL initializer in shipped Swift sources.
-13. No `Process(`, `NSTask`, `popen(`, bare `system(`, or un-allowlisted
+11. No `MachOFile(` URL initializer in shipped Swift sources.
+12. No `Process(`, `NSTask`, `popen(`, bare `system(`, or un-allowlisted
     `posix_spawn(` calls in shipped sources.
 
 Usage: check-architecture.py [--root <repo-root>]
@@ -764,28 +763,6 @@ def check_no_wrapper_build_flags(root: Path) -> list[str]:
     return errors
 
 
-def check_debian_maintainer_scripts(root: Path) -> list[str]:
-    """Forbid `mkdir -p` in root-run Debian maintainer scripts."""
-    errors: list[str] = []
-    debian_dir = root / "Packaging/DEBIAN"
-    if not debian_dir.is_dir():
-        return errors
-
-    mkdir_p_re = re.compile(r"\bmkdir\b[^\n;|&]*\s-[A-Za-z]*p\b")
-    for hook in ("postinst", "prerm", "postrm"):
-        script = debian_dir / hook
-        if not script.is_file():
-            continue
-        for idx, line in enumerate(script.read_text(encoding="utf-8").splitlines(), 1):
-            code = line.split("#", 1)[0]
-            if mkdir_p_re.search(code):
-                errors.append(
-                    f"Packaging/DEBIAN/{hook}:{idx}: `mkdir -p` is forbidden in root maintainer scripts; "
-                    f"create each level with symlink checks and `chown -h 501:501`"
-                )
-    return errors
-
-
 def extract_format_specifiers(text: str) -> list[tuple[int, str]]:
     """Return sorted list of (1-based argument position, specifier char) pairs."""
     specs: list[tuple[int, str]] = []
@@ -961,7 +938,6 @@ ALL_CHECKS = (
     ("dependency-versions", check_dependency_versions),
     ("pbxproj-integrity", check_pbxproj_integrity),
     ("no-wrapper-build-flags", check_no_wrapper_build_flags),
-    ("debian-maintainer-scripts", check_debian_maintainer_scripts),
     ("localization-catalogues", check_localization_catalogues),
     ("macho-adapter", check_macho_adapter),
     ("process-spawning", check_process_spawning),

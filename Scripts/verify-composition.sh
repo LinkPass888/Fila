@@ -1,23 +1,19 @@
 #!/usr/bin/env bash
-# Verify which backend modules a packaged Fila.app actually carries.
+# Verify which backend modules the packaged sandboxed Fila.app actually carries.
 #
-#   full       The .deb and the .tipa: every module framework is embedded,
-#              linked as a startup dependency of the executable, and carries
-#              the markers of the code it exists to isolate.
 #   sandboxed  The .ipa: the privileged, applications and music modules are
 #              absent from the bundle, from every load command, and from the
 #              bytes of every Mach-O in it — no framework, no symbol, no
 #              private-framework path, no selector string.
 #
-# The two compositions are two app targets over the same sources, so nothing
-# in the source tree says which one a bundle is. Only the bundle does, which
+# The app target is assembled from shared module frameworks, so nothing in the
+# source tree says which modules a bundle carries. Only the bundle does, which
 # is why this reads the product rather than the project. A module that is
-# hidden by the registry at runtime is still shipped, and "shipped" is what
-# an App Store review or a free developer account's re-signing sees.
+# hidden by the registry at runtime is still shipped, and "shipped" is what a
+# free developer account's re-signing sees.
 set -Eeuo pipefail
-[[ $# == 2 ]] || { echo 'usage: verify-composition.sh <Fila.app> <full|sandboxed>' >&2; exit 64; }
+[[ $# == 1 ]] || { echo 'usage: verify-composition.sh <Fila.app>' >&2; exit 64; }
 app="$1"
-composition="$2"
 fail() { echo "error: $*" >&2; exit 65; }
 [[ -d "$app" && -x "$app/Fila" ]] || fail "not an app bundle: $app"
 
@@ -74,39 +70,26 @@ check_framework() {
 
 for name in "${shared[@]}"; do check_framework "$name"; done
 
-case "$composition" in
-    full)
-        for name in "${excluded[@]}"; do check_framework "$name"; done
-        # Each module still carries what it isolates; a module that lost
-        # its private code would register nothing and hide the loss.
-        grep -aFq DaemonLink "$app/Frameworks/FilaPrivileged.framework/FilaPrivileged" || fail "FilaPrivileged carries no daemon link"
-        grep -aFq LSApplicationWorkspace "$app/Frameworks/FilaApplications.framework/FilaApplications" || fail "FilaApplications carries no LaunchServices catalogue"
-        grep -aFq NativeMusicLibrary "$app/Frameworks/FilaMusicLibrary.framework/FilaMusicLibrary" || fail "FilaMusicLibrary carries no MediaLibrary bridge"
-        ;;
-    sandboxed)
-        # Nothing named after an excluded module anywhere in the bundle:
-        # not a framework, not a resource bundle, not a stray catalogue.
-        for name in "${excluded[@]}"; do
-            # `-quit`, not `| head -1`: under pipefail a `find` still writing
-            # when `head` closes dies of SIGPIPE and takes the message with it.
-            found="$(find "$app" -iname "*$name*" -print -quit)"
-            [[ -z "$found" ]] || fail "sandboxed app ships $found"
-        done
-        while IFS= read -r macho; do
-            [[ -f "$macho" ]] || continue
-            for name in "${excluded[@]}"; do
-                otool -L "$macho" | grep -qF "$name.framework" && fail "$macho links $name.framework"
-            done
-            for marker in "${markers[@]}"; do
-                grep -aFq "$marker" "$macho" && fail "$macho contains '$marker', which belongs to an excluded module"
-            done
-        done < <(machos)
-        # The music usage description is the one Info.plist key the excluded
-        # features own; a sandboxed app that asks for music access has no
-        # module to use it.
-        [[ -z "$(version "$app" NSAppleMusicUsageDescription)" ]] || fail "sandboxed Info.plist asks for music library access"
-        ;;
-    *) echo 'error: composition must be full or sandboxed' >&2; exit 64 ;;
-esac
+# Nothing named after an excluded module anywhere in the bundle:
+# not a framework, not a resource bundle, not a stray catalogue.
+for name in "${excluded[@]}"; do
+    # `-quit`, not `| head -1`: under pipefail a `find` still writing
+    # when `head` closes dies of SIGPIPE and takes the message with it.
+    found="$(find "$app" -iname "*$name*" -print -quit)"
+    [[ -z "$found" ]] || fail "sandboxed app ships $found"
+done
+while IFS= read -r macho; do
+    [[ -f "$macho" ]] || continue
+    for name in "${excluded[@]}"; do
+        otool -L "$macho" | grep -qF "$name.framework" && fail "$macho links $name.framework"
+    done
+    for marker in "${markers[@]}"; do
+        grep -aFq "$marker" "$macho" && fail "$macho contains '$marker', which belongs to an excluded module"
+    done
+done < <(machos)
+# The music usage description is the one Info.plist key the excluded
+# features own; a sandboxed app that asks for music access has no
+# module to use it.
+[[ -z "$(version "$app" NSAppleMusicUsageDescription)" ]] || fail "sandboxed Info.plist asks for music library access"
 
-echo "Verified $composition composition of $(basename "$app")"
+echo "Verified sandboxed composition of $(basename "$app")"

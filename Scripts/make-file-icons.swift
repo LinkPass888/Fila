@@ -16,7 +16,7 @@
 //
 // Every icon here is Apple's: bundled icons come from `CoreTypes.bundle`,
 // composed icons come from `NSWorkspace`, and imported artwork is retained
-// under `Scripts/Artwork`. Shipping them inside the deb is redistribution of
+// under `Scripts/Artwork`. Shipping them inside the app bundle is redistribution of
 // Apple artwork, done deliberately: the pictures QuickLook draws on the
 // device are low-resolution, and a blank tile for an app. A file type with no
 // entry here is drawn by the device (`DeviceIcons`).

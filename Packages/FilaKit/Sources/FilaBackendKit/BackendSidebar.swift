@@ -17,6 +17,7 @@ public struct BackendSidebar: Sendable, Equatable {
 public struct SidebarRow: Sendable, Hashable {
     public enum Kind: Sendable, Hashable {
         case root, bootstrap, home, bootstrapHome, pictures, inbox, trash
+        case library, appData, containers, media
         case mount(readOnly: Bool)
         case favorite
         case named(String)

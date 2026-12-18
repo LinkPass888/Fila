@@ -1,3 +1,4 @@
+import AlertController
 import FilaBackendUI
 import FilaClient
 import SnapKit
@@ -44,7 +45,7 @@ final class SandboxEscapeViewController: UITableViewController, UITextFieldDeleg
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         tokenPaths = SandboxTokenStore.activeTokenPaths
-        tableView.reloadWithAnimation()
+        tableView.reloadData()
     }
 
     override func viewDidLoad() {
@@ -52,6 +53,7 @@ final class SandboxEscapeViewController: UITableViewController, UITextFieldDeleg
         title = String(localized: "Sandbox Escape")
         navigationItem.backButtonDisplayMode = .minimal
         tableView.do {
+            $0.register(TokenInputCell.self, forCellReuseIdentifier: Self.tokenCellIdentifier)
             $0.rowHeight = UITableView.automaticDimension
             $0.estimatedRowHeight = FilaUI.minimumTapTarget
             $0.contentInset.bottom = FilaUI.Spacing.settingsTail
@@ -93,6 +95,8 @@ final class SandboxEscapeViewController: UITableViewController, UITextFieldDeleg
     override func tableView(_: UITableView, willSelectRowAt indexPath: IndexPath) -> IndexPath? {
         let row = rows(in: sections[indexPath.section])[indexPath.row]
         switch row {
+        case .backend where systemSupported && availableBackends.count > 1:
+            return indexPath
         case .importTokens, .pasteFromClipboard, .clearTokens:
             return indexPath
         default:
@@ -103,6 +107,8 @@ final class SandboxEscapeViewController: UITableViewController, UITextFieldDeleg
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
         switch rows(in: sections[indexPath.section])[indexPath.row] {
+        case .backend:
+            chooseBackend()
         case .importTokens:
             importTokens(tokenInput)
         case .pasteFromClipboard:
@@ -120,7 +126,7 @@ final class SandboxEscapeViewController: UITableViewController, UITextFieldDeleg
         case .backend:
             return backendCell(in: tableView, indexPath: indexPath)
         case .supportedSystems:
-            return factCell(in: tableView, indexPath: indexPath, title: String(localized: "Supported Systems"), value: requirement(for: SandboxAccess.backend))
+            return factCell(in: tableView, indexPath: indexPath, title: String(localized: "Supported Systems"), value: requirement)
         case .tokenField:
             return tokenFieldCell(in: tableView, indexPath: indexPath)
         case .importTokens:
@@ -144,7 +150,6 @@ final class SandboxEscapeViewController: UITableViewController, UITextFieldDeleg
     // MARK: - Cells
 
     private func backendCell(in tableView: UITableView, indexPath: IndexPath) -> UITableViewCell {
-        let cell = UITableViewCell(style: .default, reuseIdentifier: nil)
         let title = String(localized: "Exploit")
         if !systemSupported || availableBackends.isEmpty {
             return factCell(in: tableView, indexPath: indexPath, title: title, value: String(localized: "Unsupported System"))
@@ -152,32 +157,37 @@ final class SandboxEscapeViewController: UITableViewController, UITextFieldDeleg
         if availableBackends.count == 1, let only = availableBackends.first {
             return factCell(in: tableView, indexPath: indexPath, title: title, value: only.title)
         }
-        var content = cell.defaultContentConfiguration()
+        let cell = UITableViewCell(style: .default, reuseIdentifier: nil)
+        var content = UIListContentConfiguration.valueCell()
         content.text = title
         content.textProperties.numberOfLines = 0
+        content.secondaryText = SandboxAccess.backend.title
+        content.secondaryTextProperties.numberOfLines = 0
         cell.contentConfiguration = content
-        cell.selectionStyle = .none
-
-        let current = SandboxAccess.backend
-        let button = UIButton(type: .system).then {
-            $0.setTitle(current.title, for: .normal)
-            $0.titleLabel?.font = .preferredFont(forTextStyle: .body)
-            $0.titleLabel?.adjustsFontForContentSizeCategory = true
-            $0.accessibilityLabel = title
-            $0.accessibilityValue = current.title
-            $0.showsMenuAsPrimaryAction = true
-        }
-        let choose: (ExploitBackend) -> Void = { [weak self] option in
-            guard option != SandboxAccess.backend else { return }
-            SandboxAccess.backend = option
-            self?.tableView.reloadWithAnimation()
-        }
-        button.menu = UIMenu(children: availableBackends.map { option in
-            UIAction(title: option.title, state: option == current ? .on : .off) { _ in choose(option) }
-        })
-        button.sizeToFit()
-        cell.accessoryView = button
+        cell.accessoryType = .disclosureIndicator
+        cell.selectionStyle = .default
         return cell
+    }
+
+    private func chooseBackend() {
+        guard presentedViewController == nil else { return }
+        let backends = availableBackends
+        let alert = AlertViewController(
+            title: String.LocalizationValue("Exploit"),
+            message: String.LocalizationValue("hotd0g works without an App Group; worse_query requires a provisioning profile that includes one."),
+        ) { [weak self] context in
+            context.addAction(title: String.LocalizationValue("Cancel")) { context.dispose() }
+            for option in backends {
+                context.addAction(title: String.LocalizationValue(option.title)) {
+                    context.dispose {
+                        guard option != SandboxAccess.backend else { return }
+                        SandboxAccess.backend = option
+                        DispatchQueue.main.async { self?.tableView.reloadData() }
+                    }
+                }
+            }
+        }
+        present(alert, animated: true)
     }
 
     private func factCell(in tableView: UITableView, indexPath: IndexPath, title: String, value: String) -> UITableViewCell {
@@ -217,13 +227,8 @@ final class SandboxEscapeViewController: UITableViewController, UITextFieldDeleg
         return cell
     }
 
-    private func requirement(for backend: ExploitBackend) -> String {
-        switch backend {
-        case .hotd0g:
-            String(localized: "iOS/iPadOS 18.0 – 27.4 Beta 1")
-        case .worseQuery:
-            String(localized: "iOS/iPadOS 26.0 – 27.4 Beta 1")
-        }
+    private var requirement: String {
+        String(localized: "iOS 18 or later")
     }
 
     // MARK: - Actions

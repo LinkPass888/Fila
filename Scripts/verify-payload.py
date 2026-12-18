@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the signed device payload after extracting the finished archive."""
+"""Check the signed device payload after extracting the finished IPA."""
 import plistlib
 from pathlib import Path
 import re
@@ -49,11 +49,9 @@ def binary(path, expected, minimum):
 
 
 def main():
-    if len(sys.argv) not in (4, 6):
-        raise ValueError("usage: verify-payload.py <app> <deb|tipa|ipa> <version> [daemon helper]")
-    app, kind, version = Path(sys.argv[1]).resolve(), sys.argv[2], sys.argv[3]
-    if kind not in ("deb", "tipa", "ipa") or (len(sys.argv) == 6) != (kind == "deb"):
-        raise ValueError("package kind does not match payload")
+    if len(sys.argv) != 3:
+        raise ValueError("usage: verify-payload.py <app> <version>")
+    app, version = Path(sys.argv[1]).resolve(), sys.argv[2]
     for path in app.rglob("*"):
         if path.name == ".jbroot" or (path.is_symlink() and (not path.exists() or not path.resolve().is_relative_to(app))):
             raise ValueError(f"installed-device artifact or invalid bundle symlink: {path}")
@@ -71,12 +69,10 @@ def main():
     group = info.get("FilaAppGroupIdentifier", "")
     if not re.fullmatch(r"group\.[A-Za-z0-9.-]+", group):
         raise ValueError("unresolved App Group identifier")
-    template = "AppGroup.entitlements" if kind == "ipa" else "Fila.entitlements"
     minimum = wanted["MinimumOSVersion"]
-    binary(app / "Fila", entitlements(template, group), minimum)
+    binary(app / "Fila", entitlements("AppGroup.entitlements", group), minimum)
     action = app / "PlugIns/FilaSaveAction.appex"
-    template = "AppGroup.entitlements" if kind == "ipa" else "FilaSaveAction.entitlements"
-    binary(action / "FilaSaveAction", entitlements(template, group), minimum)
+    binary(action / "FilaSaveAction", entitlements("AppGroup.entitlements", group), minimum)
     action_info = plistlib.loads((action / "Info.plist").read_bytes())
     for key in ("CFBundleShortVersionString", "CFBundleVersion", "FilaAppGroupIdentifier", "MinimumOSVersion"):
         if action_info.get(key) != info.get(key):
@@ -90,8 +86,6 @@ def main():
             binary(library, {}, folder_minimum)
         for framework in folder.glob("*.framework"):
             binary(framework / framework.stem, {}, folder_minimum)
-    for path in sys.argv[4:]:
-        binary(Path(path), plistlib.loads((ROOT / "Packaging/Filad.entitlements").read_bytes()), minimum)
     print("Verified device platform, build number, signatures and exact entitlements.")
 
 

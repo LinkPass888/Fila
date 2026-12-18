@@ -1,12 +1,12 @@
 # Tag vX.Y.Z → the packages CI built for the tagged commit, published.
 #
 # Nothing is tested or compiled here. The push of the commit to main ran
-# `ci.yml`: the host tests in one job and, beside them, the full and the
-# sandboxed composition each compiled, packaged and verified in a job of its
-# own, collected as the artifact `fila-<sha>`. The tag publishes that
-# artifact, and only once that run has succeeded: a failed test fails the
-# run, and the release with it. What ships is the file CI verified, not a
-# second build of the same commit.
+# `ci.yml`: the host tests in one job and, beside them, the sandboxed
+# composition compiled, packaged and verified in a job of its own, collected
+# as the artifact `fila-<sha>`. The tag publishes that artifact, and only once
+# that run has succeeded: a failed test fails the run, and the release with
+# it. What ships is the file CI verified, not a second build of the same
+# commit.
 #
 # The commit says its version (`make set-version`, the release notes, then
 # the tag), and the packages CI built are named for it: when they are not
@@ -84,11 +84,7 @@ jobs:
           sha256sum --check SHA256SUMS
           version="${GITHUB_REF_NAME#v}"
           sha256sum \
-            "wiki.qaq.fila_${version}_iphoneos-arm64.deb" \
-            "wiki.qaq.fila_${version}_iphoneos-arm64e.deb" \
-            "Fila_${version}.tipa" \
             "Fila_${version}.ipa" \
-            "Fila_${version}_dSYMs.zip" \
             "Fila_${version}_sandboxed_dSYMs.zip" > SHA256SUMS
           cat SHA256SUMS
       - name: Publish release
@@ -102,17 +98,12 @@ jobs:
             cp "Documentation/Releases/$version.md" "$notes"
           else
             cat > "$notes" <<NOTES
-          Fila $version, for roothide and for rootless (/var/jb) bootstraps, for
-          TrollStore, and as an ordinary IPA to sideload.
+          Fila $version, packaged as an IPA to sideload.
 
           SHA-256 sums are in \`SHA256SUMS\`.
           NOTES
           fi
-          files=("build/Packages/wiki.qaq.fila_${version}_iphoneos-arm64.deb"
-                 "build/Packages/wiki.qaq.fila_${version}_iphoneos-arm64e.deb"
-                 "build/Packages/Fila_${version}.tipa"
-                 "build/Packages/Fila_${version}.ipa"
-                 "build/Packages/Fila_${version}_dSYMs.zip"
+          files=("build/Packages/Fila_${version}.ipa"
                  "build/Packages/Fila_${version}_sandboxed_dSYMs.zip"
                  "build/Packages/SHA256SUMS")
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then

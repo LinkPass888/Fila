@@ -13,12 +13,11 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / "Scripts"
-if len(sys.argv) != 3:
-    sys.exit("usage: test-packaging.py <full products> <sandboxed products>")
-# The .deb and .tipa come out of the full build, the .ipa out of the
-# sandboxed one; each packager refuses the other's directory.
-products = Path(sys.argv[1]).resolve()
-sandboxed = Path(sys.argv[2]).resolve()
+if len(sys.argv) != 2:
+    sys.exit("usage: test-packaging.py <sandboxed products>")
+# The .ipa comes out of the sandboxed build; the packager refuses any other
+# composition's directory.
+sandboxed = Path(sys.argv[1]).resolve()
 version = subprocess.check_output(["make", "--no-print-directory", "print-version"], cwd=ROOT, text=True).strip()
 
 
@@ -31,7 +30,7 @@ def run(args, *, success=True, env=None):
 
 with tempfile.TemporaryDirectory(prefix="fila-package-test-") as workspace:
     work = Path(workspace)
-    run(["python3", SCRIPTS / "build-package-inputs.py", "verify", products])
+    run(["python3", SCRIPTS / "build-package-inputs.py", "verify", sandboxed])
     # A failed build must invalidate its previous receipt, even if products remain.
     failed = work / "failed"
     failed.mkdir()
@@ -41,7 +40,7 @@ with tempfile.TemporaryDirectory(prefix="fila-package-test-") as workspace:
     print("PASS failed build invalidates receipt")
 
     copied = work / "products"
-    run(["/usr/bin/ditto", products, copied])
+    run(["/usr/bin/ditto", sandboxed, copied])
     run(["python3", SCRIPTS / "build-package-inputs.py", "verify", copied])
     with (copied / "Fila.app/WebUI/app.js").open("ab") as stream:
         stream.write(b"\n/* test changed product */\n")
@@ -56,19 +55,27 @@ with tempfile.TemporaryDirectory(prefix="fila-package-test-") as workspace:
     assert "source differs" in output
     print("PASS stale source receipt rejected")
 
-    good = work / "good.ipa"
-    run(["bash", SCRIPTS / "package-ipa.sh", sandboxed / "Fila.app", "ipa", good, version])
-    # The full build is not the sandboxed archive, and its directory says so.
-    output = run(["bash", SCRIPTS / "package-ipa.sh", products / "Fila.app", "ipa", work / "wrong.ipa", version], success=False)
+    # A receipt covering another product set is refused before packaging.
+    other = work / "other"
+    other.mkdir()
+    run(["/usr/bin/ditto", sandboxed / "Fila.app", other / "Fila.app"])
+    (other / "filad").write_bytes(b"daemon")
+    (other / "fila-archive").write_bytes(b"helper")
+    run(["python3", SCRIPTS / "build-package-inputs.py", "--products", "Fila.app,filad,fila-archive",
+         "build", other, "/usr/bin/true"])
+    output = run(["bash", SCRIPTS / "package-ipa.sh", other / "Fila.app", work / "wrong.ipa", version], success=False)
     assert "other composition" in output, output
-    print("PASS full build refused as the sandboxed ipa")
+    print("PASS full composition refused as the sandboxed ipa")
+
+    good = work / "good.ipa"
+    run(["bash", SCRIPTS / "package-ipa.sh", sandboxed / "Fila.app", good, version])
     payload = work / "payload"
     with zipfile.ZipFile(good) as archive:
         archive.extractall(payload)
     app = payload / "Payload/Fila.app"
     # zipfile does not restore Unix executable modes; verification below is
     # concerned with the signed bytes and metadata of this known-good archive.
-    verifier = ["python3", SCRIPTS / "verify-payload.py", app, "ipa", version]
+    verifier = ["python3", SCRIPTS / "verify-payload.py", app, version]
     run(verifier)
     executable = app / "Fila"
     original = executable.read_bytes()
@@ -94,34 +101,24 @@ with tempfile.TemporaryDirectory(prefix="fila-package-test-") as workspace:
     (app / ".jbroot").unlink()
     print("PASS installed-device symlink rejected")
 
-    # Corrupt the packager's output after compression. Both packagers must
-    # reject it before replacing an already published artifact.
+    # Corrupt the packager's output after compression. It must reject the
+    # archive before replacing an already published artifact.
     wrappers = work / "bin"
     wrappers.mkdir()
-    for tool in ("zip", "dpkg-deb"):
-        real = shutil.which(tool)
-        wrapper = wrappers / tool
-        if tool == "zip":
-            body = 'if [[ "$1" == -qry ]]; then printf broken > "$2"; exit 0; fi'
-        else:
-            body = 'if [[ " $* " == *" -b "* ]]; then printf broken > "${@: -1}"; exit 0; fi'
-        wrapper.write_text(f'#!/bin/bash\n{body}\nexec "{real}" "$@"\n')
-        wrapper.chmod(0o755)
+    real = shutil.which("zip")
+    wrapper = wrappers / "zip"
+    wrapper.write_text(f'#!/bin/bash\nif [[ "$1" == -qry ]]; then printf broken > "$2"; exit 0; fi\nexec "{real}" "$@"\n')
+    wrapper.chmod(0o755)
     environment = os.environ.copy()
     environment["PATH"] = str(wrappers) + os.pathsep + environment["PATH"]
-    for kind in ("ipa", "deb"):
-        output = work / f"published.{kind}"
-        output.write_bytes(b"previous verified artifact")
-        previous = hashlib.sha256(output.read_bytes()).digest()
-        if kind == "ipa":
-            command = ["bash", SCRIPTS / "package-ipa.sh", sandboxed / "Fila.app", kind, output, version]
-        else:
-            command = ["bash", SCRIPTS / "package-deb.sh", products / "Fila.app", products / "filad", products / "fila-archive",
-                       ROOT / "Packaging/DEBIAN/control", ROOT / "Packaging/Fila.entitlements", ROOT / "Packaging/Filad.entitlements",
-                       ROOT / "Packaging/wiki.qaq.filad.plist", output, "wiki.qaq.fila", version, "iphoneos-arm64", "rootless", "/var/jb"]
-        result = run(command, success=False, env=environment)
-        assert "Signed" in result, result  # reached compression, not a stale-input rejection
-        assert hashlib.sha256(output.read_bytes()).digest() == previous
-        assert not list(work.glob(".fila-package.*"))
-        print(f"PASS corrupted {kind} rejected; published artifact preserved; staging cleaned")
+    output = work / "published.ipa"
+    output.write_bytes(b"previous verified artifact")
+    previous = hashlib.sha256(output.read_bytes()).digest()
+    command = ["bash", SCRIPTS / "package-ipa.sh", sandboxed / "Fila.app", output, version]
+    result = run(command, success=False, env=environment)
+    assert "other composition" not in result, result  # reached compression, not a stale-input rejection
+    assert "source differs" not in result, result
+    assert hashlib.sha256(output.read_bytes()).digest() == previous
+    assert not list(work.glob(".fila-package.*"))
+    print("PASS corrupted ipa rejected; published artifact preserved; staging cleaned")
 print("Packaging regression tests passed.")

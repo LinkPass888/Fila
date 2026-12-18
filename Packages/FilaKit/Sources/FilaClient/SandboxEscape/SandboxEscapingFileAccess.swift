@@ -84,7 +84,25 @@ public final class SandboxEscapingFileAccess: LocalFileAccess, @unchecked Sendab
     }
 
     public func mountPoints() async throws -> [MountPoint] {
-        try await inner.mountPoints()
+        let mounts = try await inner.mountPoints()
+        guard SandboxEscape.isEnabled else { return mounts }
+        return mounts.filter { isAccessible($0.path) }
+    }
+
+    private func isAccessible(_ path: String) -> Bool {
+        if canList(path) { return true }
+        do {
+            _ = try SandboxAccess.acquire(path: path, create: false)
+        } catch {
+            return false
+        }
+        return canList(path)
+    }
+
+    private func canList(_ path: String) -> Bool {
+        guard let directory = opendir(path) else { return false }
+        closedir(directory)
+        return true
     }
 
     public func volumeInfo(for path: String) async throws -> VolumeInfo {

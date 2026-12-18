@@ -286,6 +286,10 @@ public class LocalFileBackend: FileBackend {
         // the existence probe would fail before the grant is issued.
         let escaping = SandboxEscape.isEnabled
         offer(.mobile, "/var/mobile", .home, checked: !escaping)
+        offer(.library, "/var/mobile/Library", .library, checked: !escaping)
+        offer(.containers, "/var/mobile/Containers", .containers, checked: !escaping)
+        offer(.appData, "/var/mobile/Containers/Data/Application", .appData, checked: !escaping)
+        offer(.media, "/var/mobile/Media", .media, checked: !escaping)
         offer(.pictures, "/var/mobile/Media/DCIM", .pictures, checked: !escaping)
         offer(.trash, trashDirectory(backend: backend), .trash, checked: false)
         return rows

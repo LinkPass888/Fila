@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-[[ $# == 2 ]] || { echo 'usage: verify-save-action.sh <app> <ipa|tipa|deb>' >&2; exit 64; }
+[[ $# == 1 ]] || { echo 'usage: verify-save-action.sh <app>' >&2; exit 64; }
 app="$1"
-kind="$2"
 action="$app/PlugIns/FilaSaveAction.appex"
 fail() { echo "error: $*" >&2; exit 65; }
 value() { /usr/libexec/PlistBuddy -c "Print :$2" "$1" 2>/dev/null || true; }
@@ -26,15 +25,11 @@ if value.get("com.apple.security.application-groups") != [sys.argv[2]]:
     raise SystemExit("error: executable must carry exactly the configured App Group")
 PYTHON
 ldid -e "$action/FilaSaveAction" >"$signed"
-python3 - "$signed" "$kind" "$group" <<'PYTHON'
+python3 - "$signed" "$group" <<'PYTHON'
 import plistlib, sys
 with open(sys.argv[1], "rb") as stream:
     value = plistlib.load(stream)
-expected = {"com.apple.security.application-groups": [sys.argv[3]]}
-if sys.argv[2] in ("deb", "tipa"):
-    expected["application-identifier"] = "wiki.qaq.fila.saveaction"
-elif sys.argv[2] != "ipa":
-    raise SystemExit("error: unsupported package kind")
+expected = {"com.apple.security.application-groups": [sys.argv[2]]}
 if value != expected:
     raise SystemExit("error: save action carries unexpected or missing entitlements")
 PYTHON

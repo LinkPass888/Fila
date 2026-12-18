@@ -31,6 +31,18 @@ struct SidebarPlace: Hashable {
         case .bootstrap:
             title = String(localized: "Bootstrap")
             icon = .artwork("bootstrap")
+        case .library:
+            title = String(localized: "Library")
+            icon = .artwork("folder")
+        case .appData:
+            title = String(localized: "App Data")
+            icon = .artwork("folder")
+        case .containers:
+            title = String(localized: "Containers")
+            icon = .artwork("folder")
+        case .media:
+            title = String(localized: "Media Folder")
+            icon = .artwork("pictures")
         case .pictures:
             title = String(localized: "Pictures")
             icon = .artwork("pictures")

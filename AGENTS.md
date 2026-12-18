@@ -1,6 +1,6 @@
 # Fila
 
-iOS 18+ file manager for custom firmware (roothide/rootless) with a privileged `filad` LaunchDaemon and an in-process fallback. Core filesystem, protocol, client, format, media, terminal, remote, and backend-module sources live in `Packages/FilaKit` and test on macOS without a device or simulator.
+iOS 18+ file manager for custom firmware (roothide/rootless) with a privileged `filad` LaunchDaemon and an in-process fallback. Releases package only the sandboxed `.ipa` via `make ipa`. Core filesystem, protocol, client, format, media, terminal, remote, and backend-module sources live in `Packages/FilaKit` and test on macOS without a device or simulator.
 
 ## Verification Commands
 
