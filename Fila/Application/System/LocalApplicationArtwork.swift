@@ -1,5 +1,6 @@
 import Darwin
 import FilaBackendUI
+import FilaClient
 import FilaLog
 import ObjectiveC
 import UIKit
@@ -238,6 +239,10 @@ private enum LocalApplicationIconRenderer {
             bundleURL = URL(fileURLWithPath: path)
         }
         guard let bundleURL else { return nil }
+        // Grants are lazy per path and the bundle lives outside the
+        // container roots file operations already granted, so ask for
+        // this bundle explicitly before reading it.
+        _ = try? SandboxAccess.acquire(path: bundleURL.path, create: false)
         if isAvailable,
            let iconClass = NSClassFromString("ISBundleIcon"),
            let descriptorClass = NSClassFromString("ISImageDescriptor"),
