@@ -35,7 +35,12 @@ final class LocalApplicationArtwork: ApplicationArtwork {
             LocalApplicationIconRenderer.image(for: identifier, scale: scale)
         }
         inFlight[identifier] = render
-        let image = await render.value
+        var image = await render.value
+        if image == nil, let bundlePath = await LocalApplicationCatalog.shared.bundlePath(for: identifier) {
+            image = await Task.detached(priority: .userInitiated) {
+                LocalApplicationIconRenderer.bundleImage(at: bundlePath, scale: scale)
+            }.value
+        }
         inFlight[identifier] = nil
         if let image { icons.setObject(image, forKey: identifier as NSString) }
         return image ?? placeholder
@@ -223,6 +228,14 @@ private enum LocalApplicationIconRenderer {
     // itself. The proxy knows where it lives, and with the sandbox escape
     // active the bundle is readable, so ISBundleIcon (which handles
     // Assets.car) and loose icon files both work.
+    static func bundleImage(at bundlePath: String, scale: CGFloat) -> UIImage? {
+        lock.lock()
+        defer { lock.unlock() }
+        guard let image = bundleIcon(at: URL(fileURLWithPath: bundlePath), scale: scale)
+        else { return nil }
+        return acceptable(image, scale: scale, checkPlaceholder: true)
+    }
+
     private static func bundleIcon(_ identifier: String, scale: CGFloat) -> UIImage? {
         guard proxyAvailable,
               let proxyClass = NSClassFromString("LSApplicationProxy"),
@@ -239,6 +252,10 @@ private enum LocalApplicationIconRenderer {
             bundleURL = URL(fileURLWithPath: path)
         }
         guard let bundleURL else { return nil }
+        return bundleIcon(at: bundleURL, scale: scale)
+    }
+
+    private static func bundleIcon(at bundleURL: URL, scale: CGFloat) -> UIImage? {
         // Grants are lazy per path and the bundle lives outside the
         // container roots file operations already granted, so ask for
         // this bundle explicitly before reading it.
