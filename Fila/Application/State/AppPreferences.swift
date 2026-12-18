@@ -8,12 +8,13 @@ extension Notification.Name {
 }
 
 enum LaunchLocation: RawRepresentable, Equatable {
-    case root, home, lastVisited, folder(String)
+    case root, home, applications, lastVisited, folder(String)
 
     init?(rawValue: String) {
         switch rawValue {
         case "root": self = .root
         case "home": self = .home
+        case "applications": self = .applications
         case "lastVisited": self = .lastVisited
         default:
             guard rawValue.hasPrefix("/") else { return nil }
@@ -25,6 +26,7 @@ enum LaunchLocation: RawRepresentable, Equatable {
         switch self {
         case .root: "root"
         case .home: "home"
+        case .applications: "applications"
         case .lastVisited: "lastVisited"
         case let .folder(path): path
         }
@@ -38,8 +40,19 @@ final class AppPreferences {
     private init() {}
 
     var launchLocation: LaunchLocation {
-        get { defaults.string(forKey: "launchLocation").flatMap(LaunchLocation.init) ?? .lastVisited }
+        get {
+            defaults.string(forKey: "launchLocation").flatMap(LaunchLocation.init)
+                ?? (applicationsDirectory == nil ? .lastVisited : .applications)
+        }
         set { defaults.set(newValue.rawValue, forKey: "launchLocation") }
+    }
+
+    var applicationsDirectory: String? {
+        let path = "/var/containers/Bundle/Application"
+        if LocalFileService.processReach == .container {
+            return SandboxEscape.isEnabled ? path : nil
+        }
+        return FileManager.default.fileExists(atPath: path) ? path : nil
     }
 
     var launchDirectory: String {
@@ -51,6 +64,7 @@ final class AppPreferences {
             return SandboxEscape.isEnabled || FileManager.default.fileExists(atPath: "/var/mobile")
                 ? "/var/mobile"
                 : session.local.rootPath
+        case .applications: return applicationsDirectory ?? session.local.rootPath
         case .lastVisited: return session.lastDirectoryPath
         case let .folder(path): return path
         }

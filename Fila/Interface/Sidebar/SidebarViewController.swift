@@ -355,7 +355,7 @@ final class SidebarViewController: UIViewController {
         let paths = (session.favoritePaths + session.recentPaths(limit: 8)).filter { refresh || recentItems[$0] == nil }
         guard !paths.isEmpty else { return }
         recentImageTask = Task { [weak self, session] in
-            let decoration = await SystemCapabilities.applications?.decorationLookup() ?? { _ in nil }
+            let decoration = await SystemCapabilities.decorationLookup()
             var loaded = Set<String>(), didLoad = false
             for path in paths where loaded.insert(path).inserted {
                 guard !Task.isCancelled else { return }

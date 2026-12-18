@@ -102,7 +102,7 @@ enum FilaMenu {
             Task { @MainActor in
                 let session = FileSession.shared
                 await session.ready()
-                let decoration = await SystemCapabilities.applications?.decorationLookup() ?? { _ in nil }
+                let decoration = await SystemCapabilities.decorationLookup()
                 var actions: [UIMenuElement] = []
                 for path in paths() {
                     guard let details = try? await session.perform({ try await $0.details(of: path) }),

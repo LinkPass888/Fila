@@ -173,9 +173,8 @@ final class FileBrowserViewController: BackendListViewController<FileNode>, TabC
 
     private func buildHierarchy() {
         Task { [weak self, directory] in
-            guard let applications = SystemCapabilities.applications,
-                  let artwork = SystemCapabilities.applicationArtwork else { return }
-            let decoration = await applications.decorationLookup()
+            guard let artwork = SystemCapabilities.applicationArtwork else { return }
+            let decoration = await SystemCapabilities.decorationLookup()
             var found: [String: UIImage] = [:]
             for crumb in PathBarView.localCrumbs(for: directory) {
                 guard let id = decoration(crumb.target)?.applicationIdentifier,
@@ -380,10 +379,10 @@ final class FileBrowserViewController: BackendListViewController<FileNode>, TabC
             self.volume = volume
             updateFooter()
         }
-        let appFolders = await SystemCapabilities.applications?.decorations(
+        let appFolders = await SystemCapabilities.decorations(
             in: directory,
             entries: items.map { (name: $0.name, isDirectory: $0.kind == .directory) },
-        ) ?? [:]
+        )
         guard !Task.isCancelled else { return }
         let refresh = !self.appFolders.isEmpty || !appFolders.isEmpty
         self.appFolders = appFolders

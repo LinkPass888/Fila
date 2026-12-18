@@ -214,12 +214,17 @@ final class IconRowCell: UICollectionViewListCell {
     func configure(_ node: FileNode, decoration: FolderDecoration? = nil) {
         let presentation = node.kind == .directory ? decoration : nil
         let name = presentation?.name ?? node.name
-        let detail = presentation.map { [$0.detail, node.name].compactMap(\.self).joined(separator: " · ") }
-            ?? (node.kind == .symbolicLink ? node.link.map { "→ " + $0.target } : nil)
-            ?? FilePresentation.dateLabel(node.modified)
+        let detail: String?
+        if let presentation {
+            detail = presentation.detail.map(FilePresentation.visibleName)
+        } else if node.kind == .symbolicLink, let link = node.link {
+            detail = FilePresentation.visibleName("→ " + link.target)
+        } else {
+            detail = FilePresentation.dateLabel(node.modified)
+        }
         configure(
             name: name,
-            detail: FilePresentation.visibleName(detail),
+            detail: detail,
             image: FilePresentation.image(for: node),
             nameColor: presentation == nil ? .label : .systemBrown,
         )

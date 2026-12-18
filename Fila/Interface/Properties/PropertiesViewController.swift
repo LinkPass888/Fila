@@ -177,12 +177,13 @@ final class PropertiesViewController: TabContentViewController {
                 image = FilePresentation.edged(thumbnail)
                 maximumSide = 512
             case nil:
-                if node.isNavigable,
-                   let decoration = await SystemCapabilities.applications?.decorationLookup(),
-                   let identifier = decoration(path)?.applicationIdentifier,
-                   let artwork = SystemCapabilities.applicationArtwork
-                {
-                    image = await artwork.icon(for: identifier)
+                if node.isNavigable {
+                    let decoration = await SystemCapabilities.decorationLookup()
+                    if let identifier = decoration(path)?.applicationIdentifier,
+                       let artwork = SystemCapabilities.applicationArtwork
+                    {
+                        image = await artwork.icon(for: identifier)
+                    }
                 }
                 if image == nil, case let .device(type) = FilePresentation.icon(for: node) {
                     image = await DeviceIcons.largeImage(for: type)

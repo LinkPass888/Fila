@@ -176,9 +176,12 @@ final class SandboxEscapeViewController: UITableViewController, UITextFieldDeleg
             title: String.LocalizationValue("Exploit"),
             message: String.LocalizationValue("hotd0g works without an App Group; worse_query requires a provisioning profile that includes one."),
         ) { [weak self] context in
-            context.addAction(title: String.LocalizationValue("Cancel")) { context.dispose() }
+            let current = SandboxAccess.backend
             for option in backends {
-                context.addAction(title: String.LocalizationValue(option.title)) {
+                context.addAction(
+                    title: String.LocalizationValue(option.title),
+                    attribute: option == current ? .accent : .normal,
+                ) {
                     context.dispose {
                         guard option != SandboxAccess.backend else { return }
                         SandboxAccess.backend = option
@@ -186,6 +189,7 @@ final class SandboxEscapeViewController: UITableViewController, UITextFieldDeleg
                     }
                 }
             }
+            context.addAction(title: String.LocalizationValue("Cancel")) { context.dispose() }
         }
         present(alert, animated: true)
     }
@@ -228,7 +232,10 @@ final class SandboxEscapeViewController: UITableViewController, UITextFieldDeleg
     }
 
     private var requirement: String {
-        String(localized: "iOS 18 or later")
+        switch SandboxAccess.backend {
+        case .hotd0g: String(localized: "iOS/iPadOS 18.0 – 27.4 Beta 1")
+        case .worseQuery: String(localized: "iOS/iPadOS 26.0 – 27.4 Beta 1")
+        }
     }
 
     // MARK: - Actions

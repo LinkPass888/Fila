@@ -31,6 +31,9 @@ struct SidebarPlace: Hashable {
         case .bootstrap:
             title = String(localized: "Bootstrap")
             icon = .artwork("bootstrap")
+        case .applications:
+            title = String(localized: "Applications")
+            icon = .artwork("application")
         case .library:
             title = String(localized: "Library")
             icon = .artwork("folder")
@@ -80,15 +83,20 @@ enum SidebarLocation {
         let bootstrapHome = rows[LocalFileBackend.bootstrapHomeID]
         return local.orderedPresets.filter(local.isPresetEnabled).flatMap { preset -> [Destination] in
             switch preset {
-            case .applications: [catalog(.applications)].compactMap(\.self)
-            case .music: [catalog(.musicLibrary)].compactMap(\.self)
+            case .applications:
+                if let catalog = catalog(.applications) {
+                    return [.catalog(catalog)]
+                }
+                return [rows[LocalFileBackend.placeID(preset)]].compactMap(\.self).map { .directory(SidebarPlace($0, in: local)) }
+            case .music:
+                return [catalog(.musicLibrary)].compactMap(\.self)
             case .mobile:
-                [
+                return [
                     rows[LocalFileBackend.placeID(preset)].map { SidebarPlace($0, in: local, besideBootstrapHome: bootstrapHome != nil) },
                     bootstrapHome.map { SidebarPlace($0, in: local) },
                 ].compactMap(\.self).map(Destination.directory)
             default:
-                [rows[LocalFileBackend.placeID(preset)]].compactMap(\.self).map { .directory(SidebarPlace($0, in: local)) }
+                return [rows[LocalFileBackend.placeID(preset)]].compactMap(\.self).map { .directory(SidebarPlace($0, in: local)) }
             }
         }
     }
