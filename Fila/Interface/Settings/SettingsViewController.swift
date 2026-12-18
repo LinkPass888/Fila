@@ -7,7 +7,7 @@ import UIKit
 
 final class SettingsViewController: UIViewController {
     private enum Page { case main, about }
-    private enum Section: Hashable { case groups, operations, connectivity, escape, about, branding }
+    private enum Section: Hashable { case groups, operations, connectivity, escape, about, branding, backends }
     private enum Row: Hashable {
         case general, sharing, servers, about, tasks, log, version, daemon, protocolVersion, installRoot, license
         case sandboxEscape

@@ -338,7 +338,7 @@ static BOOL EnsureConnectionLocked(void) {
     NSUInteger options = strategy.privileged ? 0x1000 : 0;
     // -initWithMachServiceName:options: is marked unavailable in the iOS SDK
     // but still exists at runtime.
-    id connection = ((id (*)(id, SEL, NSString *, NSUInteger))objc_msgSend)(
+    NSXPCConnection *connection = (NSXPCConnection *)((id (*)(id, SEL, NSString *, NSUInteger))objc_msgSend)(
         [NSXPCConnection alloc], NSSelectorFromString(@"initWithMachServiceName:options:"),
         HDServiceName, options);
     if (!connection) {
