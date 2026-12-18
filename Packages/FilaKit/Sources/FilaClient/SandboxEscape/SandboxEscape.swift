@@ -40,9 +40,9 @@ public enum SandboxEscape {
     }
 
     /// Escape is active only in the sandboxed process on a supported system
-    /// with a backend that can run there.
+    /// with an escape method that has a backend that can run there.
     public static var isEnabled: Bool {
         isSandboxedProcess && SandboxEscapeSupport.isSystemSupported
-            && SandboxAccess.backend.isSupported(on: SandboxEscapeSupport.currentVersion)
+            && SandboxAccess.isAvailable
     }
 }

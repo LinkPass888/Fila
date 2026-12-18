@@ -23,10 +23,13 @@
 
 ## 沙盒逃逸
 
-在受支持的 iOS 版本上，侧载的 `.ipa` 可以启用沙盒逃逸，访问 Fila 容器之外由 `mobile` 拥有的路径。打开设置 → 沙盒逃逸选择后端：
+在受支持的 iOS 版本上，侧载的 `.ipa` 可以启用沙盒逃逸，访问 Fila 容器之外由 `mobile` 拥有的路径。打开设置 → 沙盒逃逸选择逃逸方式：
 
-- **hotd0g**（默认）：无需 App Group；还可导入由 [blobswap](https://github.com/YangJiiii/blobswap) 辅助应用签发的 Token，无需 hotd0g XPC 链即可打开其覆盖的路径。
-- **worse_query**：需要包含 App Group 的描述文件。
+- **自动**（默认）：使用 worse_query，失败时回退到 hotd0g。
+- **优先 hotd0g**：先尝试 hotd0g，当 hotd0g 没有 FileProvider 载体时回退到 worse_query。
+- **仅 worse_query**：从不使用 hotd0g。
+
+在 iOS 18 上不存在 worse_query，因此始终使用 hotd0g；在 iOS 18 上，hotd0g 需要 FileProvider 载体。worse_query 需要包含 App Group 的描述文件。hotd0g 还可导入由 [blobswap](https://github.com/YangJiiii/blobswap) 辅助应用签发的 Token，无需 hotd0g XPC 链即可打开其覆盖的路径。
 
 在逃逸不可用时，Fila 会安全回退，仍只能访问自己的 Documents 文件夹。
 

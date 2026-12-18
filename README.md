@@ -23,10 +23,13 @@ When sideloading, provision the same App Group for Fila, its Files extension, an
 
 ## Sandbox escape
 
-On supported iOS versions, the sideloaded `.ipa` can enable a sandbox escape to reach paths owned by `mobile` outside Fila’s container. Open Settings → Sandbox Escape to choose the backend:
+On supported iOS versions, the sideloaded `.ipa` can enable a sandbox escape to reach paths owned by `mobile` outside Fila’s container. Open Settings → Sandbox Escape to choose the escape method:
 
-- **hotd0g** (default): works without an App Group. It can also import tokens issued by the [blobswap](https://github.com/YangJiiii/blobswap) helper app to open the covered paths without the hotd0g XPC chain.
-- **worse_query**: requires a provisioning profile that includes an App Group.
+- **Automatic** (default): uses worse_query and falls back to hotd0g when it fails.
+- **Prefer hotd0g**: tries hotd0g first and falls back to worse_query when hotd0g has no FileProvider carrier.
+- **Only worse_query**: never uses hotd0g.
+
+On iOS 18, worse_query does not exist, so hotd0g is always used; hotd0g needs a FileProvider carrier on iOS 18. worse_query requires a provisioning profile that includes an App Group. hotd0g can also import tokens issued by the [blobswap](https://github.com/YangJiiii/blobswap) helper app to open the covered paths without the hotd0g XPC chain.
 
 When the escape is unavailable, Fila fails closed and remains limited to its own Documents folder.
 

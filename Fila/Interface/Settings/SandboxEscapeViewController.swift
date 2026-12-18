@@ -82,13 +82,17 @@ final class SandboxEscapeViewController: UITableViewController, UITextFieldDeleg
     override func tableView(_: UITableView, titleForFooterInSection section: Int) -> String? {
         switch sections[section] {
         case .backend:
-            systemSupported
-                ? String(localized: "hotd0g works without an App Group; worse_query requires a provisioning profile that includes one.")
-                : String(localized: "Sandbox escape is not supported on this version of iOS. Fila stays limited to its own Documents folder.")
+            if !systemSupported || availableBackends.isEmpty {
+                return String(localized: "Sandbox escape is not supported on this version of iOS. Fila stays limited to its own Documents folder.")
+            }
+            if availableBackends.contains(.worseQuery) {
+                return String(localized: "Automatic uses worse_query and falls back to hotd0g. Prefer hotd0g tries hotd0g first and falls back to worse_query when hotd0g has no FileProvider carrier. Only worse_query never uses hotd0g. worse_query requires a provisioning profile that includes an App Group.")
+            }
+            return String(localized: "Only hotd0g is available on this version of iOS. hotd0g needs a FileProvider carrier on iOS 18.")
         case .token:
-            String(localized: "Tokens issued by the blobswap helper app let Fila open the covered paths without the hotd0g XPC chain.")
+            return String(localized: "Tokens issued by the blobswap helper app let Fila open the covered paths without the hotd0g XPC chain.")
         case .tokenPaths:
-            nil
+            return nil
         }
     }
 
@@ -150,7 +154,7 @@ final class SandboxEscapeViewController: UITableViewController, UITextFieldDeleg
     // MARK: - Cells
 
     private func backendCell(in tableView: UITableView, indexPath: IndexPath) -> UITableViewCell {
-        let title = String(localized: "Exploit")
+        let title = String(localized: "Escape Method")
         if !systemSupported || availableBackends.isEmpty {
             return factCell(in: tableView, indexPath: indexPath, title: title, value: String(localized: "Unsupported System"))
         }
@@ -161,7 +165,7 @@ final class SandboxEscapeViewController: UITableViewController, UITextFieldDeleg
         var content = UIListContentConfiguration.valueCell()
         content.text = title
         content.textProperties.numberOfLines = 0
-        content.secondaryText = SandboxAccess.backend.title
+        content.secondaryText = modeTitle(SandboxAccess.mode)
         content.secondaryTextProperties.numberOfLines = 0
         cell.contentConfiguration = content
         cell.accessoryType = .disclosureIndicator
@@ -169,22 +173,30 @@ final class SandboxEscapeViewController: UITableViewController, UITextFieldDeleg
         return cell
     }
 
+    private func modeTitle(_ mode: SandboxEscapeMode) -> String {
+        switch mode {
+        case .automatic: String(localized: "Automatic")
+        case .preferHotd0g: String(localized: "Prefer hotd0g")
+        case .worseQueryOnly: String(localized: "Only worse_query")
+        }
+    }
+
     private func chooseBackend() {
         guard presentedViewController == nil else { return }
-        let backends = availableBackends
+        let modes = SandboxEscapeMode.allCases.map { ($0, self.modeTitle($0)) }
         let alert = AlertViewController(
-            title: String.LocalizationValue("Exploit"),
-            message: String.LocalizationValue("hotd0g works without an App Group; worse_query requires a provisioning profile that includes one."),
+            title: String.LocalizationValue("Escape Method"),
+            message: String.LocalizationValue("Automatic uses worse_query and falls back to hotd0g. Prefer hotd0g tries hotd0g first and falls back to worse_query when hotd0g has no FileProvider carrier. Only worse_query never uses hotd0g. worse_query requires a provisioning profile that includes an App Group."),
         ) { [weak self] context in
-            let current = SandboxAccess.backend
-            for option in backends {
+            let current = SandboxAccess.mode
+            for (option, title) in modes {
                 context.addAction(
-                    title: String.LocalizationValue(option.title),
+                    title: String.LocalizationValue(title),
                     attribute: option == current ? .accent : .normal,
                 ) {
                     context.dispose {
-                        guard option != SandboxAccess.backend else { return }
-                        SandboxAccess.backend = option
+                        guard option != SandboxAccess.mode else { return }
+                        SandboxAccess.mode = option
                         DispatchQueue.main.async { self?.tableView.reloadData() }
                     }
                 }
@@ -232,10 +244,10 @@ final class SandboxEscapeViewController: UITableViewController, UITextFieldDeleg
     }
 
     private var requirement: String {
-        switch SandboxAccess.backend {
-        case .hotd0g: String(localized: "iOS/iPadOS 18.0 – 27.4 Beta 1")
-        case .worseQuery: String(localized: "iOS/iPadOS 26.0 – 27.3 Beta 1")
+        if SandboxAccess.mode.backends(on: version) == [.worseQuery] {
+            return String(localized: "iOS/iPadOS 26.0 – 27.3 Beta 1")
         }
+        return String(localized: "iOS/iPadOS 18.0 – 27.4 Beta 1")
     }
 
     // MARK: - Actions

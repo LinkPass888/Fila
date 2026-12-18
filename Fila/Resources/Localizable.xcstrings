@@ -57972,88 +57972,6 @@
         }
       }
     },
-    "Exploit" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "آلية الاستغلال"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exploit"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exploit"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exploit"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exploit"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exploit"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "エクスプロイト"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "익스플로잇"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exploit"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Эксплойт"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Khai thác"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "漏洞利用"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "漏洞利用"
-          }
-        }
-      }
-    },
     "Supported Systems" : {
       "localizations" : {
         "ar" : {
@@ -59202,88 +59120,6 @@
         }
       }
     },
-    "hotd0g works without an App Group; worse_query requires a provisioning profile that includes one." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يعمل hotd0g دون App Group؛ بينما يتطلب worse_query ملف تزويد يتضمن واحدًا."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "hotd0g funktioniert ohne App Group; worse_query erfordert ein Bereitstellungsprofil, das eine enthält."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "hotd0g works without an App Group; worse_query requires a provisioning profile that includes one."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "hotd0g funciona sin un App Group; worse_query requiere un perfil de aprovisionamiento que incluya uno."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "hotd0g fonctionne sans App Group ; worse_query nécessite un profil de provisionnement qui en contient un."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "hotd0g funziona senza un App Group; worse_query richiede un profilo di provisioning che ne includa uno."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "hotd0g は App Group なしで動作します。worse_query には App Group を含むプロビジョニングプロファイルが必要です。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "hotd0g는 App Group 없이 작동합니다. worse_query는 App Group이 포함된 프로비저닝 프로파일이 필요합니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O hotd0g funciona sem um App Group; o worse_query requer um perfil de provisionamento que inclua um."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "hotd0g работает без App Group; для worse_query требуется профиль обеспечения, включающий её."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "hotd0g hoạt động không cần App Group; worse_query cần hồ sơ cấp phép có bao gồm App Group."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "hotd0g 无需 App Group 即可工作；worse_query 需要包含 App Group 的描述文件。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "hotd0g 無需 App Group 即可運作；worse_query 需要包含 App Group 的描述檔。"
-          }
-        }
-      }
-    },
     "Sandbox escape is not supported on this version of iOS. Fila stays limited to its own Documents folder." : {
       "localizations" : {
         "ar" : {
@@ -60100,6 +59936,416 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "系統群組"
+          }
+        }
+      }
+    },
+    "Escape Method" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "طريقة التجاوز"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escape-Methode"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escape Method"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Método de escape"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Méthode d’évasion"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metodo di escape"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エスケープ方法"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "탈출 방법"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Método de escape"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Способ выхода"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phương thức thoát"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "逃逸方式"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "逃逸方式"
+          }
+        }
+      }
+    },
+    "Prefer hotd0g" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تفضيل hotd0g"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hotd0g bevorzugen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prefer hotd0g"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preferir hotd0g"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privilégier hotd0g"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preferisci hotd0g"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hotd0g を優先"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hotd0g 우선"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preferir hotd0g"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Предпочитать hotd0g"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ưu tiên hotd0g"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "优先 hotd0g"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "優先 hotd0g"
+          }
+        }
+      }
+    },
+    "Only worse_query" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "worse_query فقط"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur worse_query"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only worse_query"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo worse_query"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "worse_query uniquement"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo worse_query"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "worse_query のみ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "worse_query만"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Somente worse_query"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только worse_query"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chỉ worse_query"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅 worse_query"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "僅 worse_query"
+          }
+        }
+      }
+    },
+    "Automatic uses worse_query and falls back to hotd0g. Prefer hotd0g tries hotd0g first and falls back to worse_query when hotd0g has no FileProvider carrier. Only worse_query never uses hotd0g. worse_query requires a provisioning profile that includes an App Group." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستخدم Automatic ‏worse_query ويعود إلى hotd0g عند الفشل. يحاول Prefer hotd0g استخدام hotd0g أولًا، ويعود إلى worse_query إذا لم يتوفر لدى hotd0g ناقل FileProvider. لا يستخدم Only worse_query أبدًا hotd0g. يتطلب worse_query ملف تزويد يتضمن App Group."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatisch verwendet worse_query und fällt auf hotd0g zurück. hotd0g bevorzugen versucht zuerst hotd0g und fällt auf worse_query zurück, wenn hotd0g keinen FileProvider-Träger hat. Nur worse_query verwendet niemals hotd0g. worse_query erfordert ein Bereitstellungsprofil, das eine App Group enthält."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic uses worse_query and falls back to hotd0g. Prefer hotd0g tries hotd0g first and falls back to worse_query when hotd0g has no FileProvider carrier. Only worse_query never uses hotd0g. worse_query requires a provisioning profile that includes an App Group."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automático usa worse_query y recurre a hotd0g si falla. Preferir hotd0g prueba primero hotd0g y recurre a worse_query cuando hotd0g no tiene un portador de FileProvider. Solo worse_query nunca usa hotd0g. worse_query requiere un perfil de aprovisionamiento que incluya un App Group."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatique utilise worse_query et revient à hotd0g en cas d’échec. Privilégier hotd0g essaie d’abord hotd0g et revient à worse_query lorsque hotd0g n’a pas de porteur FileProvider. worse_query uniquement n’utilise jamais hotd0g. worse_query nécessite un profil de provisionnement incluant un App Group."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatico usa worse_query e ripiega su hotd0g in caso di errore. Preferisci hotd0g prova prima hotd0g e ripiega su worse_query quando hotd0g non ha un carrier FileProvider. Solo worse_query non usa mai hotd0g. worse_query richiede un profilo di provisioning che includa un App Group."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動は worse_query を使用し、失敗すると hotd0g にフォールバックします。hotd0g を優先は最初に hotd0g を試し、hotd0g に FileProvider キャリアがない場合は worse_query にフォールバックします。worse_query のみは hotd0g を一切使用しません。worse_query には App Group を含むプロビジョニングプロファイルが必要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자동은 worse_query를 사용하고 실패하면 hotd0g로 폴백합니다. hotd0g 우선은 hotd0g를 먼저 시도하고 hotd0g에 FileProvider 캐리어가 없으면 worse_query로 폴백합니다. worse_query만은 hotd0g를 절대 사용하지 않습니다. worse_query는 App Group이 포함된 프로비저닝 프로파일이 필요합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automático usa worse_query e recorre ao hotd0g em caso de falha. Preferir hotd0g tenta hotd0g primeiro e recorre ao worse_query quando hotd0g não tem um provedor de FileProvider. Somente worse_query nunca usa hotd0g. worse_query requer um perfil de provisionamento que inclua um App Group."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Автоматически использует worse_query и при сбое переходит на hotd0g. Предпочитать hotd0g сначала пробует hotd0g и переходит на worse_query, если у hotd0g нет носителя FileProvider. Только worse_query никогда не использует hotd0g. Для worse_query требуется профиль обеспечения, включающий App Group."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tự động dùng worse_query và chuyển sang hotd0g khi thất bại. Ưu tiên hotd0g thử hotd0g trước và chuyển sang worse_query khi hotd0g không có nhà cung cấp FileProvider. Chỉ worse_query không bao giờ dùng hotd0g. worse_query cần hồ sơ cấp phép có bao gồm App Group."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动会使用 worse_query，失败时回退到 hotd0g。优先 hotd0g 会先尝试 hotd0g，当 hotd0g 没有 FileProvider 载体时回退到 worse_query。仅 worse_query 从不使用 hotd0g。worse_query 需要包含 App Group 的描述文件。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動會使用 worse_query，失敗時回退到 hotd0g。優先 hotd0g 會先嘗試 hotd0g，當 hotd0g 沒有 FileProvider 載體時回退到 worse_query。僅 worse_query 從不使用 hotd0g。worse_query 需要包含 App Group 的描述檔。"
+          }
+        }
+      }
+    },
+    "Only hotd0g is available on this version of iOS. hotd0g needs a FileProvider carrier on iOS 18." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hotd0g فقط متاح في هذا الإصدار من iOS. يحتاج hotd0g إلى ناقل FileProvider على iOS 18."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In dieser iOS-Version ist nur hotd0g verfügbar. Unter iOS 18 benötigt hotd0g einen FileProvider-Träger."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only hotd0g is available on this version of iOS. hotd0g needs a FileProvider carrier on iOS 18."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo hotd0g está disponible en esta versión de iOS. En iOS 18, hotd0g necesita un portador de FileProvider."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seul hotd0g est disponible sur cette version d’iOS. Sous iOS 18, hotd0g nécessite un porteur FileProvider."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In questa versione di iOS è disponibile solo hotd0g. Su iOS 18, hotd0g richiede un carrier FileProvider."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この iOS バージョンでは hotd0g のみ利用できます。iOS 18 では hotd0g に FileProvider キャリアが必要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 iOS 버전에서는 hotd0g만 사용할 수 있습니다. iOS 18에서는 hotd0g에 FileProvider 캐리어가 필요합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Somente hotd0g está disponível nesta versão do iOS. No iOS 18, o hotd0g precisa de um provedor de FileProvider."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этой версии iOS доступен только hotd0g. В iOS 18 для hotd0g требуется носитель FileProvider."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chỉ hotd0g khả dụng trên phiên bản iOS này. Trên iOS 18, hotd0g cần nhà cung cấp FileProvider."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 iOS 版本仅支持 hotd0g。在 iOS 18 上，hotd0g 需要 FileProvider 载体。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 iOS 版本僅支援 hotd0g。在 iOS 18 上，hotd0g 需要 FileProvider 載體。"
           }
         }
       }

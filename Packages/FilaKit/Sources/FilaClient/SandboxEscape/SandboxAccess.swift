@@ -34,6 +34,48 @@ public enum ExploitBackend: String, CaseIterable, Sendable, Identifiable {
     }
 }
 
+/// How the sandboxed IPA chooses between the escape backends.
+public enum SandboxEscapeMode: String, CaseIterable, Sendable, Identifiable {
+    /// Try worse_query first and fall back to hotd0g when it fails.
+    case automatic
+    /// Try hotd0g first and fall back to worse_query when hotd0g fails,
+    /// including when it has no FileProvider carrier.
+    case preferHotd0g
+    /// Use only worse_query and never fall back to hotd0g where worse_query
+    /// is available. Systems without worse_query only have hotd0g.
+    case worseQueryOnly
+
+    public var id: String { rawValue }
+
+    public var title: String {
+        switch self {
+        case .automatic: "Automatic"
+        case .preferHotd0g: "Prefer hotd0g"
+        case .worseQueryOnly: "Only worse_query"
+        }
+    }
+
+    /// Backends to try in order on the given system version.
+    public func backends(on version: OperatingSystemVersion) -> [ExploitBackend] {
+        guard SandboxEscapeSupport.isSystemSupported(version) else { return [] }
+        let hotd0g = ExploitBackend.hotd0g.isSupported(on: version)
+        let worseQuery = ExploitBackend.worseQuery.isSupported(on: version)
+        switch self {
+        case .automatic:
+            if worseQuery { return hotd0g ? [.worseQuery, .hotd0g] : [.worseQuery] }
+            return hotd0g ? [.hotd0g] : []
+        case .preferHotd0g:
+            if hotd0g { return worseQuery ? [.hotd0g, .worseQuery] : [.hotd0g] }
+            return worseQuery ? [.worseQuery] : []
+        case .worseQueryOnly:
+            if worseQuery { return [.worseQuery] }
+            // worse_query does not exist before iOS 26, so hotd0g is the only
+            // escape available there.
+            return hotd0g ? [.hotd0g] : []
+        }
+    }
+}
+
 /// A held sandbox extension. hotd0g extensions stay consumed for the process
 /// lifetime and worse_query handles are cached until the backend switches, so
 /// releasing a handle is a no-op; the type exists for API symmetry and for
@@ -56,22 +98,40 @@ public final class SandboxAccessHandle {
 
 /// The single place that asks a sandbox escape for access to a path.
 ///
-/// Every file operation first calls `acquire(path:create:)`; the backend is
-/// chosen in Settings and stored in UserDefaults. Grants are serialized with
-/// an `NSLock` that is never held across an `await`.
+/// Every file operation first calls `acquire(path:create:)`; the escape method
+/// is chosen in Settings and stored in UserDefaults. Grants are serialized
+/// with an `NSLock` that is never held across an `await`.
 public enum SandboxAccess {
+    public static let modeDefaultsKey = "wiki.qaq.fila.sandboxEscape.mode"
     public static let backendDefaultsKey = "wiki.qaq.fila.sandboxEscape.backend"
 
-    public static var backend: ExploitBackend {
+    public static var mode: SandboxEscapeMode {
         get {
-            let raw = UserDefaults.standard.string(forKey: backendDefaultsKey) ?? ""
-            let stored = ExploitBackend(rawValue: raw) ?? .hotd0g
-            return stored.isSupported(on: SandboxEscapeSupport.currentVersion) ? stored : .hotd0g
+            let defaults = UserDefaults.standard
+            if let raw = defaults.string(forKey: modeDefaultsKey),
+               let stored = SandboxEscapeMode(rawValue: raw) {
+                return stored
+            }
+            // Migrate the old direct backend choice into the closest method.
+            if let legacyRaw = defaults.string(forKey: backendDefaultsKey),
+               let legacy = ExploitBackend(rawValue: legacyRaw) {
+                switch legacy {
+                case .hotd0g: return .preferHotd0g
+                case .worseQuery: return .worseQueryOnly
+                }
+            }
+            return .automatic
         }
         set {
-            UserDefaults.standard.set(newValue.rawValue, forKey: backendDefaultsKey)
+            UserDefaults.standard.set(newValue.rawValue, forKey: modeDefaultsKey)
+            UserDefaults.standard.removeObject(forKey: backendDefaultsKey)
             resetGrantCache()
         }
+    }
+
+    /// Whether the selected method has at least one backend on this system.
+    public static var isAvailable: Bool {
+        !mode.backends(on: SandboxEscapeSupport.currentVersion).isEmpty
     }
 
     // Serializes grants for both backends: worse_query swaps the App Group
@@ -95,11 +155,31 @@ public enum SandboxAccess {
 
     public static func acquire(path: String, create: Bool) throws -> SandboxAccessHandle {
         guard path.hasPrefix("/") else { throw WorseQueryError.invalidPath }
-        let selected = backend
-        guard selected.isSupported(on: SandboxEscapeSupport.currentVersion) else {
+        let candidates = mode.backends(on: SandboxEscapeSupport.currentVersion)
+        guard !candidates.isEmpty else {
             throw WorseQueryError.unsupportedSystem
         }
-        switch selected {
+        var lastError: Error = WorseQueryError.unsupportedSystem
+        for (index, candidate) in candidates.enumerated() {
+            do {
+                let handle = try acquire(path: path, create: create, using: candidate)
+                if index > 0 {
+                    FilaLog.verbose("sandbox escape: \(candidate.title) granted \(path) after fallback")
+                }
+                return handle
+            } catch {
+                lastError = error
+                if index + 1 < candidates.count {
+                    let next = candidates[index + 1].title
+                    FilaLog.verbose("sandbox escape: \(candidate.title) failed for \(path): \(error.localizedDescription); trying \(next)")
+                }
+            }
+        }
+        throw lastError
+    }
+
+    private static func acquire(path: String, create: Bool, using backend: ExploitBackend) throws -> SandboxAccessHandle {
+        switch backend {
         case .hotd0g:
             return try acquireWithHotd0g(path: path, create: create)
         case .worseQuery:
