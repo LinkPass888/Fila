@@ -11,11 +11,7 @@ Browse, organize, and edit files on your iPhone or iPad.
 
 ## Install
 
-Download the latest `Fila_<version>.ipa` from [GitHub Releases](https://github.com/owngoal-dev/Fila/releases) and sideload it with AltStore, SideStore, or Sideloadly.
-
-| Installation | Package | File access |
-| --- | --- | --- |
-| AltStore, SideStore, or Sideloadly | `Fila_<version>.ipa` | Fila’s own files, files you import, network shares, and sandbox-escaped paths when available |
+Download the latest `Fila_<version>.ipa` from [GitHub Releases](https://github.com/LinkPass888/Fila/releases) and sideload it with AltStore, SideStore, or Sideloadly.
 
 Requires iOS 18 or later. The `.ipa` is built without the privileged, Applications and Music modules; on supported systems it can enable the sandbox escape described below.
 

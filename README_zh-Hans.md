@@ -11,11 +11,7 @@
 
 ## 安装
 
-从 [GitHub Releases](https://github.com/owngoal-dev/Fila/releases) 下载最新的 `Fila_<version>.ipa`，并使用 AltStore、SideStore 或 Sideloadly 侧载。
-
-| 安装方式 | 软件包 | 文件访问 |
-| --- | --- | --- |
-| AltStore、SideStore 或 Sideloadly | `Fila_<version>.ipa` | Fila 自己的文件、你导入的文件、网络共享，以及可用时通过沙盒逃逸访问的路径 |
+从 [GitHub Releases](https://github.com/LinkPass888/Fila/releases) 下载最新的 `Fila_<version>.ipa`，并使用 AltStore、SideStore 或 Sideloadly 侧载。
 
 需要 iOS 18 或更高版本。`.ipa` 在构建时不包含特权、应用程序和音乐模块；在受支持的系统上，它可以通过下方的沙盒逃逸获得文件访问。
 
