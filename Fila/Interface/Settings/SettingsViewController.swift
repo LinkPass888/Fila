@@ -77,13 +77,12 @@ final class SettingsViewController: UIViewController {
         var snapshot = NSDiffableDataSourceSnapshot<Section, Row>()
         switch page {
         case .main:
-            let showsEscape = LocalFileService.processReach == .container
-            snapshot.appendSections([.groups, .operations, .connectivity] + (showsEscape ? [.escape] : []) + [.about, .branding])
+            snapshot.appendSections([.groups, .operations, .connectivity, .escape, .about, .branding])
             let servers: [Row] = BackendComposition.registry.connectionSetups.isEmpty ? [] : [.servers]
             snapshot.appendItems([.general], toSection: .groups)
             snapshot.appendItems([.tasks, .log], toSection: .operations)
             snapshot.appendItems([.sharing] + servers, toSection: .connectivity)
-            if showsEscape { snapshot.appendItems([.sandboxEscape], toSection: .escape) }
+            snapshot.appendItems([.sandboxEscape], toSection: .escape)
             snapshot.appendItems([.version, .about, .license], toSection: .about)
         case .about:
             snapshot.appendSections([.about, .backends])
