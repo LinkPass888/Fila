@@ -139,6 +139,7 @@ struct DirectoryBulkReaderTests {
         } catch let refused as FilaFailure {
             failure = refused
         }
+        for _ in 0 ..< 100 where directory.fileDescriptor >= 0 { try await Task.sleep(nanoseconds: 10_000_000) }
         #expect(delivered == 0 && failure?.systemError == EACCES && failure?.code == .notPermitted && directory.fileDescriptor == -1)
     }
 }

@@ -1,5 +1,10 @@
 public enum FilaTrash {
     public static let directoryName = ".fila-trash"
+    /// The in-process (sandboxed) backend's trash lives under /var/mobile:
+    /// the volume root (/private/var) is outside the subtrees the sandbox
+    /// escape grants, so creating the trash there fails, while /var/mobile
+    /// is granted, on the data volume, and survives reinstalling the app.
+    public static let localBase = "/var/mobile"
     public static let originAttribute = "wiki.qaq.fila.origin"
     public static let jobAttribute = "wiki.qaq.fila.trash-job"
 

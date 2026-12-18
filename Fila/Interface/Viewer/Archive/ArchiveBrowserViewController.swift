@@ -275,7 +275,8 @@ final class ArchiveBrowserViewController: TabContentViewController {
     }
 
     private func load() {
-        let (openArchive, name) = (openArchive, title_)
+        let openArchive: @Sendable () async throws -> Int32 = openArchive
+        let name = title_
         work?.cancel()
         work = Task.detached { [weak self] in
             let result: Result<[ArchiveEntry], Error>
@@ -450,7 +451,8 @@ extension ArchiveBrowserViewController: UICollectionViewDelegate {
         stagingLabel.text = String(localized: "Opening…")
         stagingLabel.isHidden = false
         refreshActions()
-        let (openArchive, name) = (openArchive, title_)
+        let openArchive: @Sendable () async throws -> Int32 = openArchive
+        let name = title_
         work?.cancel()
         work = Task.detached { [weak self] in
             do {

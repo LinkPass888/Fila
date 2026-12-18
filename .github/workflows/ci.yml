@@ -106,7 +106,7 @@ jobs:
             "Fila_${version}.ipa" \
             "Fila_${version}_sandboxed_dSYMs.zip" > SHA256SUMS.sandboxed
           cat SHA256SUMS.sandboxed
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: fila-${{ github.sha }}-sandboxed
           path: build/Packages/
@@ -127,7 +127,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: fila-${{ github.sha }}-*
           merge-multiple: true
@@ -173,7 +173,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: fila-${{ github.sha }}-*
           merge-multiple: true
@@ -186,7 +186,7 @@ jobs:
           mv SHA256SUMS.sandboxed SHA256SUMS
           sha256sum --check SHA256SUMS
           cat SHA256SUMS
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: fila-${{ github.sha }}
           path: build/Packages/

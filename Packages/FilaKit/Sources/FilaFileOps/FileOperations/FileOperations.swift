@@ -5,16 +5,19 @@ import Foundation
 public struct FileOperations: Sendable {
     public let bootstrapRoot: String
     let writableRoot: String?
+    let trashBaseOverride: String?
     public let archiveHelper: String?
 
-    public init(bootstrapRoot: String, writableRoot: String? = nil, archiveHelper: String? = nil) {
+    public init(bootstrapRoot: String, writableRoot: String? = nil, trashBase: String? = nil, archiveHelper: String? = nil) {
         self.bootstrapRoot = bootstrapRoot
         self.writableRoot = writableRoot
+        trashBaseOverride = trashBase
         self.archiveHelper = archiveHelper
     }
 
     func trashBase(volumeMountPoint: String) throws -> String {
         if let writableRoot { return try FilaPath.resolve(writableRoot) }
+        if let trashBaseOverride { return try FilaPath.resolve(trashBaseOverride) }
         return bootstrapRoot.isEmpty ? volumeMountPoint : try FilaPath.resolve(bootstrapRoot)
     }
 

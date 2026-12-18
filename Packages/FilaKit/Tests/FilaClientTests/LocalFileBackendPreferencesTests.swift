@@ -239,7 +239,7 @@ struct LocalFileBackendPreferencesTests {
         let inbox = scratch.directory("inbox")
         let backend = LocalFileBackend(
             access: LocalFileService(), rootPath: scratch.root, displayName: "Scratch", artworkName: "folder",
-            storage: MemoryStorage(), environment: .init(inboxDirectory: inbox, trashVolume: scratch.root), defaultFavorites: [],
+            storage: MemoryStorage(), environment: .init(inboxDirectory: inbox, trashBase: scratch.root), defaultFavorites: [],
         )
         var rows = backend.availablePlaces(backend: .local(reach: .user))
         #expect(rows[.root]?.kind == .root && rows[.bootstrap] == nil && rows[.inbox]?.path?.description == "inbox" && rows[.mobile] == nil && rows[.trash]?.kind == .trash)

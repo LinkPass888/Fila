@@ -10,11 +10,11 @@ public class LocalFileBackend: FileBackend {
 
     public struct Environment: Sendable {
         public var inboxDirectory: String?
-        public var trashVolume: String
+        public var trashBase: String
 
-        public init(inboxDirectory: String? = nil, trashVolume: String = "/private/var") {
+        public init(inboxDirectory: String? = nil, trashBase: String = FilaTrash.localBase) {
             self.inboxDirectory = inboxDirectory
-            self.trashVolume = trashVolume
+            self.trashBase = trashBase
         }
     }
 
@@ -299,14 +299,17 @@ public class LocalFileBackend: FileBackend {
     public static let bootstrapHomeID = placeID(.mobile) + ".bootstrap"
 
     public func trashDirectory(backend: LocalBackend) -> String {
-        LocalFileBackend.trashDirectory(backend: backend, volume: environment.trashVolume)
-    }
-
-    public static func trashDirectory(backend: LocalBackend, volume: String) -> String {
         if case let .daemon(installRoot) = backend, !installRoot.isEmpty {
             return FilaTrash.directory(under: installRoot)
         }
-        return FilaTrash.directory(under: volume)
+        return FilaTrash.directory(under: environment.trashBase)
+    }
+
+    public static func trashDirectory(backend: LocalBackend) -> String {
+        if case let .daemon(installRoot) = backend, !installRoot.isEmpty {
+            return FilaTrash.directory(under: installRoot)
+        }
+        return FilaTrash.directory(under: FilaTrash.localBase)
     }
 
     private func location(_ path: ServicePath) -> BackendLocation {

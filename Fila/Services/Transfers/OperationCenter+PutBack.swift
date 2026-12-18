@@ -5,24 +5,16 @@ import Foundation
 @MainActor
 extension OperationCenter {
     func putBack(_ origins: [String], identity: UUID) async throws {
-        var byVolume: [String: [String]] = [:]
+        let found = try await locate(origins, identity: identity)
         for origin in origins {
-            let directory = (origin as NSString).deletingLastPathComponent
-            let volume = try await session.perform(retryOnDisconnect: true) { try await $0.volumeInfo(for: directory) }
-            byVolume[volume.mountPoint, default: []].append(origin)
-        }
-        for (mountPoint, group) in byVolume {
-            let found = try await locate(group, identity: identity, inTrashOf: mountPoint)
-            for origin in group {
-                guard let source = found[origin] else { throw FilaFailure(code: .notFound, path: origin) }
-                try await restore(source, to: origin, identity: identity)
-            }
+            guard let source = found[origin] else { throw FilaFailure(code: .notFound, path: origin) }
+            try await restore(source, to: origin, identity: identity)
         }
     }
 
-    private func locate(_ origins: [String], identity: UUID, inTrashOf mountPoint: String) async throws -> [String: String] {
+    private func locate(_ origins: [String], identity: UUID) async throws -> [String: String] {
         guard let backend = session.hello?.backend else { return [:] }
-        let directory = LocalFileBackend.trashDirectory(backend: backend, volume: mountPoint)
+        let directory = LocalFileBackend.trashDirectory(backend: backend)
         let wanted = Set(origins)
         let expectedID = Data(identity.uuidString.utf8)
         var found: [String: String] = [:]
