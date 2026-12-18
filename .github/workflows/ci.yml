@@ -8,7 +8,24 @@ on:
   push:
     branches:
       - main
+    # Documentation-only pushes build nothing: the packages would be
+    # identical. A tag on such a commit has no run to publish from;
+    # dispatch CI on the tag first (see release.yml).
+    paths-ignore:
+      - "README*"
+      - "Documentation/**"
+      - "AGENTS.md"
+      - "LICENSE"
+      - "THIRD_PARTY_LICENSES/**"
+      - ".gitignore"
   pull_request:
+    paths-ignore:
+      - "README*"
+      - "Documentation/**"
+      - "AGENTS.md"
+      - "LICENSE"
+      - "THIRD_PARTY_LICENSES/**"
+      - ".gitignore"
   workflow_dispatch:
 
 permissions:
