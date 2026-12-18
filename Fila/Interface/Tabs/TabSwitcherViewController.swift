@@ -54,7 +54,11 @@ final class TabSwitcherViewController: UIViewController {
             let minimum: CGFloat = environment.traitCollection.preferredContentSizeCategory.isAccessibilityCategory ? 280 : 160
             let columns = max(1, Int((width + spacing) / (minimum + spacing)))
             let size = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: .estimated(230))
-            let group = NSCollectionLayoutGroup.horizontal(layoutSize: size, repeatingSubitem: NSCollectionLayoutItem(layoutSize: size), count: columns)
+            // repeatingSubitem takes the item size as given, unlike the
+            // deprecated subitem variant that divided the group by count.
+            let itemWidth = (width - spacing * CGFloat(columns - 1)) / CGFloat(columns)
+            let item = NSCollectionLayoutItem(layoutSize: .init(widthDimension: .absolute(itemWidth), heightDimension: .estimated(230)))
+            let group = NSCollectionLayoutGroup.horizontal(layoutSize: size, repeatingSubitem: item, count: columns)
             group.interItemSpacing = .fixed(spacing)
             return NSCollectionLayoutSection(group: group).then {
                 $0.interGroupSpacing = spacing

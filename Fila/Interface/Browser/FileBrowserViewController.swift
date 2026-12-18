@@ -239,7 +239,12 @@ final class FileBrowserViewController: BackendListViewController<FileNode>, TabC
         case .grid:
             return UICollectionViewCompositionalLayout { _, environment in
                 let columns = max(2, Int(environment.container.effectiveContentSize.width / 112))
-                let item = NSCollectionLayoutItem(layoutSize: .init(widthDimension: .fractionalWidth(1), heightDimension: .fractionalHeight(1)))
+                // repeatingSubitem takes the item size as given, unlike the
+                // deprecated subitem variant that divided the group by count.
+                let available = environment.container.effectiveContentSize.width
+                    - 2 * FilaUI.Spacing.medium
+                    - FilaUI.Spacing.small * CGFloat(columns - 1)
+                let item = NSCollectionLayoutItem(layoutSize: .init(widthDimension: .absolute(available / CGFloat(columns)), heightDimension: .fractionalHeight(1)))
                 let height = 84 + UIFont.preferredFont(forTextStyle: .footnote).lineHeight * 2
                 let group = NSCollectionLayoutGroup.horizontal(
                     layoutSize: .init(widthDimension: .fractionalWidth(1), heightDimension: .absolute(height)),
