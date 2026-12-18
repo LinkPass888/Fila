@@ -23,7 +23,9 @@ public enum ExploitBackend: String, CaseIterable, Sendable, Identifiable {
         guard SandboxEscapeSupport.isSystemSupported(version) else { return false }
         switch self {
         case .hotd0g: return true
-        case .worseQuery: return version.majorVersion >= 26
+        case .worseQuery:
+            if version.majorVersion >= 27 { return version.minorVersion <= 3 }
+            return version.majorVersion >= 26
         }
     }
 

@@ -59776,84 +59776,84 @@
         }
       }
     },
-    "iOS/iPadOS 26.0 – 27.4 Beta 1" : {
+    "iOS/iPadOS 26.0 – 27.3 Beta 1" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iOS/iPadOS 26.0 – 27.4 Beta 1"
+            "value" : "iOS/iPadOS 26.0 – 27.3 Beta 1"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iOS/iPadOS 26.0 – 27.4 Beta 1"
+            "value" : "iOS/iPadOS 26.0 – 27.3 Beta 1"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iOS/iPadOS 26.0 – 27.4 Beta 1"
+            "value" : "iOS/iPadOS 26.0 – 27.3 Beta 1"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iOS/iPadOS 26.0 – 27.4 Beta 1"
+            "value" : "iOS/iPadOS 26.0 – 27.3 Beta 1"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iOS/iPadOS 26.0 – 27.4 Beta 1"
+            "value" : "iOS/iPadOS 26.0 – 27.3 Beta 1"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iOS/iPadOS 26.0 – 27.4 Beta 1"
+            "value" : "iOS/iPadOS 26.0 – 27.3 Beta 1"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iOS/iPadOS 26.0 – 27.4 Beta 1"
+            "value" : "iOS/iPadOS 26.0 – 27.3 Beta 1"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iOS/iPadOS 26.0 – 27.4 Beta 1"
+            "value" : "iOS/iPadOS 26.0 – 27.3 Beta 1"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iOS/iPadOS 26.0 – 27.4 Beta 1"
+            "value" : "iOS/iPadOS 26.0 – 27.3 Beta 1"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iOS/iPadOS 26.0 – 27.4 Beta 1"
+            "value" : "iOS/iPadOS 26.0 – 27.3 Beta 1"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iOS/iPadOS 26.0 – 27.4 Beta 1"
+            "value" : "iOS/iPadOS 26.0 – 27.3 Beta 1"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iOS/iPadOS 26.0 – 27.4 Beta 1"
+            "value" : "iOS/iPadOS 26.0 – 27.3 Beta 1"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iOS/iPadOS 26.0 – 27.4 Beta 1"
+            "value" : "iOS/iPadOS 26.0 – 27.3 Beta 1"
           }
         }
       }

@@ -8,13 +8,13 @@ extension Notification.Name {
 }
 
 enum LaunchLocation: RawRepresentable, Equatable {
-    case root, home, applications, lastVisited, folder(String)
+    case root, home, appData, lastVisited, folder(String)
 
     init?(rawValue: String) {
         switch rawValue {
         case "root": self = .root
         case "home": self = .home
-        case "applications": self = .applications
+        case "appData", "applications": self = .appData
         case "lastVisited": self = .lastVisited
         default:
             guard rawValue.hasPrefix("/") else { return nil }
@@ -26,7 +26,7 @@ enum LaunchLocation: RawRepresentable, Equatable {
         switch self {
         case .root: "root"
         case .home: "home"
-        case .applications: "applications"
+        case .appData: "appData"
         case .lastVisited: "lastVisited"
         case let .folder(path): path
         }
@@ -42,13 +42,13 @@ final class AppPreferences {
     var launchLocation: LaunchLocation {
         get {
             defaults.string(forKey: "launchLocation").flatMap(LaunchLocation.init)
-                ?? (applicationsDirectory == nil ? .lastVisited : .applications)
+                ?? (appDataDirectory == nil ? .lastVisited : .appData)
         }
         set { defaults.set(newValue.rawValue, forKey: "launchLocation") }
     }
 
-    var applicationsDirectory: String? {
-        let path = "/var/containers/Bundle/Application"
+    var appDataDirectory: String? {
+        let path = "/var/mobile/Containers/Data/Application"
         if LocalFileService.processReach == .container {
             return SandboxEscape.isEnabled ? path : nil
         }
@@ -64,7 +64,7 @@ final class AppPreferences {
             return SandboxEscape.isEnabled || FileManager.default.fileExists(atPath: "/var/mobile")
                 ? "/var/mobile"
                 : session.local.rootPath
-        case .applications: return applicationsDirectory ?? session.local.rootPath
+        case .appData: return appDataDirectory ?? session.local.rootPath
         case .lastVisited: return session.lastDirectoryPath
         case let .folder(path): return path
         }

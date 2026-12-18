@@ -4,8 +4,9 @@ import Foundation
 /// Runtime compatibility gate for the sandbox escapes.
 ///
 /// The escape shims are supported on iOS/iPadOS 18.0 through 27.4 Beta 1
-/// (27.4.0). Outside that range every entry point fails closed and the
-/// sandboxed app keeps its ordinary Documents-only behaviour.
+/// (27.4.0); worse_query covers 26.0 through 27.3 Beta 1. Outside that range
+/// every entry point fails closed and the sandboxed app keeps its ordinary
+/// Documents-only behaviour.
 public enum SandboxEscapeSupport {
     public static let minimumMajorVersion = 18
     public static let maximumMajorVersion = 27

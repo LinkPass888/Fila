@@ -4,9 +4,11 @@ import FilaProtocol
 import Foundation
 
 /// Fallback application decoration for the sandboxed IPA, where the
-/// FilaApplications backend module is not embedded. It reads container
-/// metadata and bundle Info.plist files through the local file session, so it
-/// works with whichever sandbox escape is active.
+/// FilaApplications backend module is not embedded. It maps app data
+/// containers through the LaunchServices database (falling back to container
+/// metadata and preferences filenames) and reads bundle Info.plist files
+/// through the local file session, so it works with whichever sandbox escape
+/// is active.
 @MainActor
 final class LocalApplicationCatalog {
     static let shared = LocalApplicationCatalog()
@@ -21,10 +23,13 @@ final class LocalApplicationCatalog {
     }
 
     private var containerIdentifiers: [String: String] = [:]
+    private var unresolvedContainers: Set<String> = []
     private var containerApps: [String: AppInfo] = [:]
     private var bundleInfos: [String: AppInfo] = [:]
     private var appsByID: [String: AppInfo] = [:]
     private var decorationsByPath: [String: FolderDecoration] = [:]
+    private var storeSnapshot: LocalLaunchServicesSnapshot?
+    private var didLoadStore = false
 
     var isEnabled: Bool { SandboxEscape.isEnabled }
 
@@ -38,13 +43,14 @@ final class LocalApplicationCatalog {
         var result: [String: FolderDecoration] = [:]
 
         if root == Self.dataRoot {
+            await loadStoreIfNeeded()
             for entry in entries where entry.isDirectory {
                 guard !Task.isCancelled else { return result }
                 let path = rootPath + "/" + entry.name
                 guard let identifier = await containerIdentifier(at: path) else { continue }
                 let decoration = FolderDecoration(
                     name: identifier,
-                    detail: appsByID[identifier]?.name,
+                    detail: applicationName(for: identifier),
                     applicationIdentifier: identifier,
                 )
                 result[entry.name] = decoration
@@ -94,17 +100,93 @@ final class LocalApplicationCatalog {
         return { path in snapshot[Self.displayPath(path)] }
     }
 
+    private func loadStoreIfNeeded() async {
+        guard !didLoadStore else { return }
+        didLoadStore = true
+        let daemonRoot = "/var/mobile/Containers/Data/InternalDaemon"
+        let daemons = await entries(in: daemonRoot)
+        var candidates: [(path: String, modified: Double, size: Int64)] = []
+        for daemon in daemons where daemon.kind == .directory {
+            let caches = daemonRoot + "/" + daemon.name + "/Library/Caches"
+            let items = await entries(in: caches)
+            for item in items where item.kind == .regular {
+                guard item.name.hasPrefix("com.apple.LaunchServices-"),
+                      item.name.hasSuffix(".csstore") else { continue }
+                candidates.append((caches + "/" + item.name, item.modified, item.size))
+            }
+        }
+        guard let best = candidates.max(by: { ($0.modified, $0.size) < ($1.modified, $1.size) }) else { return }
+        guard let data = try? await FileSession.shared.read(best.path, limit: 64 * 1024 * 1024) else { return }
+        let parsed = await Task.detached(priority: .utility) {
+            LocalLaunchServicesStore.parse(data)
+        }.value
+        if let parsed { storeSnapshot = parsed }
+    }
+
+    private func applicationName(for identifier: String) -> String? {
+        if let name = appsByID[identifier]?.name { return name }
+        if let name = storeSnapshot?.displayNames[identifier] { return name }
+        return storeSnapshot?.bundleNames[identifier]
+    }
+
     private func containerIdentifier(at path: String) async -> String? {
+        if let identifier = storeSnapshot?.containers[Self.displayPath(path)] { return identifier }
         if let cached = containerIdentifiers[path] { return cached }
+        if unresolvedContainers.contains(path) { return nil }
+
+        var identifier = await metadataIdentifier(at: path)
+        if identifier == nil {
+            identifier = await preferencesIdentifier(at: path)
+        }
+        if let identifier {
+            containerIdentifiers[path] = identifier
+            return identifier
+        }
+        unresolvedContainers.insert(path)
+        return nil
+    }
+
+    private func metadataIdentifier(at path: String) async -> String? {
         let metadataPath = path + "/.com.apple.mobile_container_manager.metadata.plist"
         guard let data = try? await FileSession.shared.read(metadataPath, limit: 64 * 1024),
               let plist = try? PropertyListSerialization.propertyList(from: data, options: [], format: nil) as? [String: Any],
               let identifier = (plist["MCMMetadataIdentifier"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
               !identifier.isEmpty
         else { return nil }
-        containerIdentifiers[path] = identifier
         return identifier
     }
+
+    private func preferencesIdentifier(at path: String) async -> String? {
+        let preferences = await entries(in: path + "/Library/Preferences")
+        let names = preferences
+            .filter { $0.kind == .regular && $0.name.hasSuffix(".plist") && !$0.name.hasPrefix(".") }
+            .map { ($0.name as NSString).deletingPathExtension }
+            .filter(Self.looksLikeBundleIdentifier)
+            .sorted()
+        if let name = names.first { return name }
+        for directory in ["/Library/HTTPStorages", "/Library/WebKit", "/Library/SplashBoard/Snapshots"] {
+            let items = await entries(in: path + directory)
+            if let match = items
+                .filter({ $0.kind == .directory && Self.looksLikeBundleIdentifier($0.name) })
+                .map(\.name)
+                .sorted()
+                .first {
+                return match
+            }
+        }
+        return nil
+    }
+
+    private static func looksLikeBundleIdentifier(_ value: String) -> Bool {
+        guard value.count >= 3, value.count <= 255, value.contains("."), !value.hasPrefix(".") else {
+            return false
+        }
+        return value.unicodeScalars.allSatisfy { Self.characterSet.contains($0) }
+    }
+
+    private static let characterSet = CharacterSet(
+        charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-_",
+    )
 
     private func appInfo(inContainer containerPath: String) async -> AppInfo? {
         if let cached = containerApps[containerPath] { return cached }

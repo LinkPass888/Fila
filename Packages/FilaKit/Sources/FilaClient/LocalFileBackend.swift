@@ -285,7 +285,6 @@ public class LocalFileBackend: FileBackend {
         // The sandbox escape grants these subtrees lazily on first access, so
         // the existence probe would fail before the grant is issued.
         let escaping = SandboxEscape.isEnabled
-        offer(.applications, "/var/containers/Bundle/Application", .applications, checked: !escaping)
         offer(.mobile, "/var/mobile", .home, checked: !escaping)
         offer(.library, "/var/mobile/Library", .library, checked: !escaping)
         offer(.containers, "/var/mobile/Containers", .containers, checked: !escaping)

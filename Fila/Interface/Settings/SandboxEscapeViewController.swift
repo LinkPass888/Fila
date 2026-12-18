@@ -234,7 +234,7 @@ final class SandboxEscapeViewController: UITableViewController, UITextFieldDeleg
     private var requirement: String {
         switch SandboxAccess.backend {
         case .hotd0g: String(localized: "iOS/iPadOS 18.0 – 27.4 Beta 1")
-        case .worseQuery: String(localized: "iOS/iPadOS 26.0 – 27.4 Beta 1")
+        case .worseQuery: String(localized: "iOS/iPadOS 26.0 – 27.3 Beta 1")
         }
     }
 

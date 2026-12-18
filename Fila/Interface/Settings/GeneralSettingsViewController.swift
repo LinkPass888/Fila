@@ -17,7 +17,7 @@ final class GeneralSettingsViewController: UITableViewController {
         let local = FileSession.shared.local
         return local.orderedPresets.filter {
             switch $0 {
-            case .applications: local.offersPreset($0) || BackendComposition.registry.backend(.applications) != nil
+            case .applications: BackendComposition.registry.backend(.applications) != nil
             case .music: BackendComposition.registry.backend(.musicLibrary) != nil
             default: local.offersPreset($0)
             }
@@ -157,7 +157,7 @@ final class GeneralSettingsViewController: UITableViewController {
             self?.tableView.reloadWithAnimation()
         }
         let fixedLocations: [LaunchLocation] = [.root, .home]
-            + (preferences.applicationsDirectory == nil ? [] : [.applications])
+            + (preferences.appDataDirectory == nil ? [] : [.appData])
             + [.lastVisited]
         let fixed: [UIMenuElement] = fixedLocations.map { location in
             UIAction(title: Self.name(of: location), state: selected == location ? .on : .off) { _ in choose(location) }
@@ -173,7 +173,7 @@ final class GeneralSettingsViewController: UITableViewController {
         switch location {
         case .root: String(localized: "Root")
         case .home: String(localized: "Home")
-        case .applications: String(localized: "Applications")
+        case .appData: String(localized: "App Data")
         case .lastVisited: String(localized: "Last Visited")
         case let .folder(path): path == "/" ? "/" : (path as NSString).lastPathComponent
         }
