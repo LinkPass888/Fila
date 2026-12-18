@@ -255,7 +255,7 @@ struct LocalFileBackendPreferencesTests {
         #expect(backend.bootstrapHome(backend: .daemon(installRoot: "")) == nil && backend.bootstrapHome(backend: .local(reach: .user)) == nil)
 
         rows = backend.availablePlaces(backend: .local(reach: .container))
-        #expect(Set(rows.keys) == [.root, .inbox] && rows[.root]?.kind == .home)
+        #expect(Set(rows.keys) == [.root, .inbox, .trash] && rows[.root]?.kind == .home && rows[.trash]?.kind == .trash)
 
         backend.handshakeLanded(LocalHello(protocolVersion: 1, backend: .local(reach: .user)))
         try backend.setPresetOrder([.trash, .inbox, .root])
