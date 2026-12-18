@@ -34,8 +34,6 @@ final class LocalApplicationCatalog {
     private var decorationsByPath: [String: FolderDecoration] = [:]
     private var storeSnapshot: LocalLaunchServicesSnapshot?
     private var lastStoreAttempt: Date?
-    private var bundleScanAttempt: Date?
-    private var bundleScanTask: Task<Void, Never>?
 
     var isEnabled: Bool { SandboxEscape.isEnabled }
 
@@ -129,34 +127,6 @@ final class LocalApplicationCatalog {
             decorationsByPath[Self.displayPath(path)] = decoration
         }
         return result
-    }
-
-    /// Bundle path for an identifier, scanning the bundle root once.
-    /// LSApplicationProxy does not hand the path to a sandboxed process,
-    /// so the icon renderer needs it from here.
-    func bundlePath(for identifier: String) async -> String? {
-        if let info = appsByID[identifier] { return info.bundlePath }
-        guard isEnabled else { return nil }
-        if let bundleScanTask {
-            await bundleScanTask.value
-        } else if bundleScanAttempt == nil || Date().timeIntervalSince(bundleScanAttempt!) >= 60 {
-            bundleScanAttempt = Date()
-            let task = Task { [self] in await scanBundles() }
-            bundleScanTask = task
-            await task.value
-            bundleScanTask = nil
-        }
-        return appsByID[identifier]?.bundlePath
-    }
-
-    private func scanBundles() async {
-        let containers = await entries(in: Self.bundleRoot).filter { $0.kind == .directory }
-        await withTaskGroup(of: Void.self) { group in
-            for container in containers {
-                let path = Self.bundleRoot + "/" + container.name
-                group.addTask { [self] in _ = await appInfo(inContainer: path) }
-            }
-        }
     }
 
     func decorationLookup() -> (String) -> FolderDecoration? {
