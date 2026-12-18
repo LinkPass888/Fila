@@ -216,7 +216,7 @@ final class IconRowCell: UICollectionViewListCell {
         let name = presentation?.name ?? node.name
         let detail: String?
         if let presentation {
-            detail = presentation.detail.map(FilePresentation.visibleName)
+            detail = presentation.detail.map { FilePresentation.visibleName($0) }
         } else if node.kind == .symbolicLink, let link = node.link {
             detail = FilePresentation.visibleName("→ " + link.target)
         } else {

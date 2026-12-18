@@ -84,8 +84,8 @@ enum SidebarLocation {
         return local.orderedPresets.filter(local.isPresetEnabled).flatMap { preset -> [Destination] in
             switch preset {
             case .applications:
-                if let catalog = catalog(.applications) {
-                    return [.catalog(catalog)]
+                if let destination = catalog(.applications) {
+                    return [destination]
                 }
                 return [rows[LocalFileBackend.placeID(preset)]].compactMap(\.self).map { .directory(SidebarPlace($0, in: local)) }
             case .music:

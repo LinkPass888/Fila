@@ -10,7 +10,10 @@ enum SystemCapabilities {
     }
 
     static var applicationArtwork: (any ApplicationArtwork)? {
-        BackendComposition.registry.provider((any ApplicationArtwork).self) ?? LocalApplicationArtwork.shared
+        if let artwork = BackendComposition.registry.provider((any ApplicationArtwork).self) {
+            return artwork
+        }
+        return LocalApplicationArtwork.shared
     }
 
     static var showsApplications: Bool { applications?.isEnabled ?? LocalApplicationCatalog.shared.isEnabled }

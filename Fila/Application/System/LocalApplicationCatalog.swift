@@ -90,9 +90,8 @@ final class LocalApplicationCatalog {
     }
 
     func decorationLookup() -> (String) -> FolderDecoration? {
-        { [weak self] path in
-            self?.decorationsByPath[Self.displayPath(path)]
-        }
+        let snapshot = decorationsByPath
+        return { path in snapshot[Self.displayPath(path)] }
     }
 
     private func containerIdentifier(at path: String) async -> String? {
@@ -115,7 +114,7 @@ final class LocalApplicationCatalog {
         }) else { return nil }
         let bundlePath = containerPath + "/" + app.name
         let info = await appInfo(inBundle: bundlePath)
-            ?? AppInfo(bundleIdentifier: containerPath.lastPathComponent, name: nil, bundlePath: bundlePath)
+            ?? AppInfo(bundleIdentifier: (containerPath as NSString).lastPathComponent, name: nil, bundlePath: bundlePath)
         containerApps[containerPath] = info
         appsByID[info.bundleIdentifier] = info
         return info
