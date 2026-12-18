@@ -164,6 +164,9 @@ struct ApplicationBackendTests {
     @Test
     func `Only a container root or a folder holding an app bundle can carry decorations`() {
         #expect(ApplicationFolderDecorations.decorates("/private/var/containers/Bundle/Application", entries: []))
+        #expect(ApplicationFolderDecorations.decorates("/var/mobile/Containers/Data/Application", entries: []))
+        #expect(ApplicationFolderDecorations.decorates("/var/mobile/Containers/Data/InternalDaemon", entries: []))
+        #expect(ApplicationFolderDecorations.decorates("/var/mobile/Containers/Data/PluginKitPlugin", entries: []))
         #expect(ApplicationFolderDecorations.decorates("/var/mobile/Containers/Shared/AppGroup", entries: []))
         #expect(ApplicationFolderDecorations.decorates("/Applications", entries: [("Files.app", true)]))
         #expect(!ApplicationFolderDecorations.decorates("/Applications", entries: [("Files.app", false)]))

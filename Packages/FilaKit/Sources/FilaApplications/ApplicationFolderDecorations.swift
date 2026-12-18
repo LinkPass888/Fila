@@ -5,12 +5,15 @@ import Foundation
 
 public enum ApplicationFolderDecorations {
     static let dataRoot = "/var/mobile/Containers/Data/Application"
+    static let daemonRoot = "/var/mobile/Containers/Data/InternalDaemon"
+    static let pluginRoot = "/var/mobile/Containers/Data/PluginKitPlugin"
     static let bundleRoot = ApplicationCatalog.bundleRoot
     static let groupRoot = "/var/mobile/Containers/Shared/AppGroup"
+    private static let containerRoots = [dataRoot, daemonRoot, pluginRoot, bundleRoot, groupRoot]
     private static let identifiers = IdentifierCache()
 
     static func decorates(_ directory: String, entries: [(name: String, isDirectory: Bool)]) -> Bool {
-        [dataRoot, bundleRoot, groupRoot].contains(displayPath(directory))
+        containerRoots.contains(displayPath(directory))
             || entries.contains {
                 $0.isDirectory && $0.name.utf8.count > 4
                     && $0.name.range(of: ".app", options: [.anchored, .backwards, .caseInsensitive]) != nil
@@ -30,7 +33,7 @@ public enum ApplicationFolderDecorations {
             guard url.deletingLastPathComponent().path == root else { return }
             matches[url.lastPathComponent] = entry.value
         }
-        guard [dataRoot, groupRoot, bundleRoot].contains(root) else { return result }
+        guard containerRoots.contains(root) else { return result }
         let byIdentifier = Dictionary(apps.map { ($0.bundleIdentifier, $0) }, uniquingKeysWith: { first, _ in first })
         for entry in entries where entry.isDirectory && result[entry.name] == nil {
             guard !Task.isCancelled else { return result }

@@ -211,7 +211,7 @@ final class IconRowCell: UICollectionViewListCell {
         }
     }
 
-    func configure(_ node: FileNode, decoration: FolderDecoration? = nil) {
+    func configure(_ node: FileNode, decoration: FolderDecoration? = nil, highlight: String? = nil) {
         let presentation = node.kind == .directory ? decoration : nil
         let name = presentation?.name ?? node.name
         let detail: String?
@@ -227,6 +227,7 @@ final class IconRowCell: UICollectionViewListCell {
             detail: detail,
             image: FilePresentation.image(for: node),
             nameColor: presentation == nil ? .label : .systemBrown,
+            highlight: highlight,
         )
         detailLabel.isHidden = false
         sizeLabel.text = FilePresentation.sizeLabel(for: node)

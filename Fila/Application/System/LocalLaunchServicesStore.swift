@@ -260,8 +260,12 @@ enum LocalLaunchServicesStore {
         } else if !path.hasPrefix("/var/") {
             return nil
         }
-        let root = "/var/mobile/Containers/Data/Application/"
-        guard path.hasPrefix(root) else { return nil }
+        let roots = [
+            "/var/mobile/Containers/Data/Application/",
+            "/var/mobile/Containers/Data/InternalDaemon/",
+            "/var/mobile/Containers/Data/PluginKitPlugin/",
+        ]
+        guard let root = roots.first(where: { path.hasPrefix($0) }) else { return nil }
         let uuid = String(path.dropFirst(root.count))
         guard uuid.count == 36, UUID(uuidString: uuid) != nil else { return nil }
         return path

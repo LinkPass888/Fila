@@ -14,6 +14,9 @@ final class LocalApplicationCatalog {
     static let shared = LocalApplicationCatalog()
 
     static let dataRoot = "/var/mobile/Containers/Data/Application"
+    static let daemonRoot = "/var/mobile/Containers/Data/InternalDaemon"
+    static let pluginRoot = "/var/mobile/Containers/Data/PluginKitPlugin"
+    static let dataRoots: Set<String> = [dataRoot, daemonRoot, pluginRoot]
     static let bundleRoot = "/var/containers/Bundle/Application"
 
     private struct AppInfo {
@@ -29,7 +32,7 @@ final class LocalApplicationCatalog {
     private var appsByID: [String: AppInfo] = [:]
     private var decorationsByPath: [String: FolderDecoration] = [:]
     private var storeSnapshot: LocalLaunchServicesSnapshot?
-    private var didLoadStore = false
+    private var lastStoreAttempt: Date?
 
     var isEnabled: Bool { SandboxEscape.isEnabled }
 
@@ -42,35 +45,65 @@ final class LocalApplicationCatalog {
         let rootPath = directory.hasSuffix("/") && directory.count > 1 ? String(directory.dropLast()) : directory
         var result: [String: FolderDecoration] = [:]
 
-        if root == Self.dataRoot {
+        if Self.dataRoots.contains(root) {
             await loadStoreIfNeeded()
-            for entry in entries where entry.isDirectory {
-                guard !Task.isCancelled else { return result }
-                let path = rootPath + "/" + entry.name
-                guard let identifier = await containerIdentifier(at: path) else { continue }
+            let directories = entries.filter { $0.isDirectory }
+            // Resolve containers concurrently: a sequential metadata and
+            // preferences probe per container leaves most rows undecorated
+            // (no bundle identifier, no icon) for a long time in a root
+            // with hundreds of containers.
+            let resolved = await withTaskGroup(
+                of: (name: String, path: String, identifier: String?).self,
+            ) { group in
+                for entry in directories {
+                    let path = rootPath + "/" + entry.name
+                    group.addTask { [self] in
+                        (entry.name, path, await containerIdentifier(at: path))
+                    }
+                }
+                var collected: [(name: String, path: String, identifier: String?)] = []
+                for await item in group { collected.append(item) }
+                return collected
+            }
+            guard !Task.isCancelled else { return result }
+            for item in resolved {
+                guard let identifier = item.identifier else { continue }
                 let decoration = FolderDecoration(
                     name: identifier,
                     detail: applicationName(for: identifier),
                     applicationIdentifier: identifier,
                 )
-                result[entry.name] = decoration
-                decorationsByPath[Self.displayPath(path)] = decoration
+                result[item.name] = decoration
+                decorationsByPath[Self.displayPath(item.path)] = decoration
             }
             return result
         }
 
         if root == Self.bundleRoot {
-            for entry in entries where entry.isDirectory {
-                guard !Task.isCancelled else { return result }
-                let path = rootPath + "/" + entry.name
-                guard let app = await appInfo(inContainer: path) else { continue }
+            let directories = entries.filter { $0.isDirectory }
+            let resolved = await withTaskGroup(
+                of: (name: String, path: String, app: AppInfo?).self,
+            ) { group in
+                for entry in directories {
+                    let path = rootPath + "/" + entry.name
+                    group.addTask { [self] in
+                        (entry.name, path, await appInfo(inContainer: path))
+                    }
+                }
+                var collected: [(name: String, path: String, app: AppInfo?)] = []
+                for await item in group { collected.append(item) }
+                return collected
+            }
+            guard !Task.isCancelled else { return result }
+            for item in resolved {
+                guard let app = item.app else { continue }
                 let decoration = FolderDecoration(
                     name: app.name ?? app.bundleIdentifier,
                     detail: app.bundleIdentifier,
                     applicationIdentifier: app.bundleIdentifier,
                 )
-                result[entry.name] = decoration
-                decorationsByPath[Self.displayPath(path)] = decoration
+                result[item.name] = decoration
+                decorationsByPath[Self.displayPath(item.path)] = decoration
                 decorationsByPath[Self.displayPath(app.bundlePath)] = decoration
             }
             return result
@@ -101,9 +134,14 @@ final class LocalApplicationCatalog {
     }
 
     private func loadStoreIfNeeded() async {
-        guard !didLoadStore else { return }
-        didLoadStore = true
-        let daemonRoot = "/var/mobile/Containers/Data/InternalDaemon"
+        guard storeSnapshot == nil else { return }
+        // A failed load (escape not ready yet, database unreadable) must not
+        // disable the mapping for the rest of the session; retry, but at
+        // most once a minute so a missing database is not re-probed on
+        // every listing.
+        if let lastStoreAttempt, Date().timeIntervalSince(lastStoreAttempt) < 60 { return }
+        lastStoreAttempt = Date()
+        let daemonRoot = Self.daemonRoot
         let daemons = await entries(in: daemonRoot)
         var candidates: [(path: String, modified: Double, size: Int64)] = []
         for daemon in daemons where daemon.kind == .directory {
@@ -120,7 +158,12 @@ final class LocalApplicationCatalog {
         let parsed = await Task.detached(priority: .utility) {
             LocalLaunchServicesStore.parse(data)
         }.value
-        if let parsed { storeSnapshot = parsed }
+        if let parsed {
+            storeSnapshot = parsed
+            // Containers that failed to resolve before the database was
+            // available get another chance now that it is.
+            unresolvedContainers.removeAll()
+        }
     }
 
     private func applicationName(for identifier: String) -> String? {
@@ -142,7 +185,10 @@ final class LocalApplicationCatalog {
             containerIdentifiers[path] = identifier
             return identifier
         }
-        unresolvedContainers.insert(path)
+        // Only remember failures once the LaunchServices database has had
+        // its chance; before that a failure may just mean the escape or
+        // the database was not ready yet.
+        if storeSnapshot != nil { unresolvedContainers.insert(path) }
         return nil
     }
 

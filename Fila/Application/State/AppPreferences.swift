@@ -55,11 +55,20 @@ final class AppPreferences {
         return FileManager.default.fileExists(atPath: path) ? path : nil
     }
 
+    /// Whether file access can leave the app container, through the
+    /// sandbox escape in the sideloaded IPA or a privileged backend.
+    var hasEscapedAccess: Bool { SandboxEscape.isEnabled }
+
     var launchDirectory: String {
         let session = FileSession.shared
-        if case .local(.container) = session.hello?.backend { return session.local.rootPath }
+        // The sideloaded IPA always reports a container backend; only fall
+        // back to its Documents root while the escape is off, otherwise the
+        // App Data default below could never take effect on first launch.
+        if case .local(.container) = session.hello?.backend, !hasEscapedAccess {
+            return session.local.rootPath
+        }
         switch launchLocation {
-        case .root: return session.local.rootPath
+        case .root: return hasEscapedAccess ? "/" : session.local.rootPath
         case .home:
             return SandboxEscape.isEnabled || FileManager.default.fileExists(atPath: "/var/mobile")
                 ? "/var/mobile"

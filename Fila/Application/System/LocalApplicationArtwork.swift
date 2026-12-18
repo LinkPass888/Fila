@@ -11,6 +11,7 @@ final class LocalApplicationArtwork: ApplicationArtwork {
     static let shared = LocalApplicationArtwork()
 
     private let icons = NSCache<NSString, UIImage>()
+    private var inFlight: [String: Task<UIImage?, Never>] = [:]
 
     var placeholder: UIImage? {
         FilePresentation.image(for: .artwork("application"))
@@ -24,10 +25,16 @@ final class LocalApplicationArtwork: ApplicationArtwork {
     func icon(for identifier: String?) async -> UIImage? {
         guard let identifier else { return placeholder }
         if let image = icons.object(forKey: identifier as NSString) { return image }
+        // A folder listing asks for the same icon from many cells at once;
+        // share one render per identifier instead of racing IconServices.
+        if let pending = inFlight[identifier] { return await pending.value ?? placeholder }
         let scale = Self.displayScale
-        let image = await Task.detached(priority: .userInitiated) {
+        let render = Task.detached(priority: .userInitiated) {
             LocalApplicationIconRenderer.image(for: identifier, scale: scale)
-        }.value
+        }
+        inFlight[identifier] = render
+        let image = await render.value
+        inFlight[identifier] = nil
         if let image { icons.setObject(image, forKey: identifier as NSString) }
         return image ?? placeholder
     }
@@ -60,7 +67,39 @@ private enum LocalApplicationIconRenderer {
         RTLD_NOW,
     ) != nil
 
+    // IconServices renders are serialized: a listing full of containers
+    // otherwise fires hundreds of concurrent renders and many come back
+    // empty. The generic placeholder IconServices returns for identifiers
+    // it does not know is fingerprinted once per scale so extension and
+    // daemon identifiers can fall back to their host application's icon.
+    private static let lock = NSLock()
+    private static var placeholderFingerprints: [CGFloat: Data?] = [:]
+
     static func image(for identifier: String, scale: CGFloat) -> UIImage? {
+        lock.lock()
+        defer { lock.unlock() }
+        var candidate = identifier
+        while true {
+            if let image = render(candidate, scale: scale),
+               !isPlaceholder(image, scale: scale)
+            {
+                return image
+            }
+            let components = candidate.split(separator: ".")
+            guard components.count > 2 else { return nil }
+            candidate = components.dropLast().joined(separator: ".")
+        }
+    }
+
+    private static func isPlaceholder(_ image: UIImage, scale: CGFloat) -> Bool {
+        if placeholderFingerprints[scale] == nil {
+            placeholderFingerprints[scale] = render("wiki.qaq.fila.no-such-application", scale: scale)?.pngData()
+        }
+        guard let fingerprint = placeholderFingerprints[scale] ?? nil else { return false }
+        return image.pngData() == fingerprint
+    }
+
+    private static func render(_ identifier: String, scale: CGFloat) -> UIImage? {
         autoreleasepool {
             guard isAvailable,
                   let iconClass = NSClassFromString("ISIcon"),

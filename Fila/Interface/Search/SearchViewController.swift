@@ -1,3 +1,4 @@
+import FilaBackendKit
 import FilaBackendUI
 import FilaProtocol
 import SnapKit
@@ -13,6 +14,9 @@ final class SearchViewController: TabContentViewController {
     private var scope: Scope
     private var folderEntries: [FileNode]?
     private var loadingFolderEntries: [FileNode] = []
+    private var folderDecorations: [String: FolderDecoration] = [:]
+    private var decorationsLoaded = false
+    private var decorationHitPaths: Set<String> = []
     private var searchID = UUID()
     private var renderedQuery: String?
     private var renderedScope: Scope?
@@ -93,12 +97,20 @@ final class SearchViewController: TabContentViewController {
         }
 
         let cell = UICollectionView.CellRegistration<IconRowCell, FileSearchResult> { [weak self] cell, _, hit in
-            cell.configure(
-                name: hit.node.name,
-                detail: self?.scope == .folder ? nil : FilePresentation.visibleName(hit.directory),
-                image: FilePresentation.image(for: hit.node),
-                highlight: self?.query,
-            )
+            // Direct children of a decorated root (app, daemon and plugin
+            // containers) show their bundle identifier and application icon
+            // instead of the bare container UUID.
+            let decoration = hit.directory == self?.root ? self?.folderDecorations[hit.node.name] : nil
+            if let decoration {
+                cell.configure(hit.node, decoration: decoration, highlight: self?.query)
+            } else {
+                cell.configure(
+                    name: hit.node.name,
+                    detail: self?.scope == .folder ? nil : FilePresentation.visibleName(hit.directory),
+                    image: FilePresentation.image(for: hit.node),
+                    highlight: self?.query,
+                )
+            }
             cell.showThumbnail(for: hit.path, node: hit.node, session: .shared)
             cell.accessories = hit.node.isNavigable ? [.disclosureIndicator()] : []
         }
@@ -188,6 +200,14 @@ final class SearchViewController: TabContentViewController {
         isSearching = scope == .folder ? folderEntries == nil : !needle.isEmpty
         if scope == .folder, let folderEntries {
             filterFolder(folderEntries)
+            if !decorationsLoaded {
+                walk = Task { [weak self] in
+                    guard let self, !Task.isCancelled, self.searchID == searchID else { return }
+                    await loadDecorations(for: folderEntries)
+                    guard !Task.isCancelled, self.searchID == searchID else { return }
+                    filterFolder(folderEntries)
+                }
+            }
             return
         }
         apply()
@@ -208,11 +228,38 @@ final class SearchViewController: TabContentViewController {
                     guard !Task.isCancelled, self.searchID == searchID else { return }
                     folderEntries = loadingFolderEntries
                     loadingFolderEntries = []
+                    await loadDecorations(for: folderEntries ?? [])
+                    guard !Task.isCancelled, self.searchID == searchID else { return }
+                    filterFolder(folderEntries ?? [])
                 } catch let failure as FilaFailure {
                     guard !Task.isCancelled, self.searchID == searchID else { return }
                     self.failure = FailureText.summary(for: failure)
                 } catch {}
             } else {
+                // Container folders are named by UUID, so a bundle identifier
+                // query can only match through their decorations. Surface
+                // direct-child decoration matches ahead of the walk and keep
+                // the walk from reporting the same container twice.
+                decorationHitPaths = []
+                if folderEntries == nil {
+                    var entries: [FileNode] = []
+                    do {
+                        for try await page in DirectoryReader.pages(in: root, session: session) {
+                            guard !Task.isCancelled, self.searchID == searchID else { return }
+                            guard page.count <= DirectoryReader.maximumEntryCount - entries.count else { break }
+                            entries.append(contentsOf: page)
+                        }
+                        folderEntries = entries
+                    } catch {}
+                }
+                if let folderEntries {
+                    await loadDecorations(for: folderEntries)
+                    guard !Task.isCancelled, self.searchID == searchID else { return }
+                    let decorated = folderEntries.filter { matchesDecoration($0, query: needle) }
+                    hits = decorated.map { FileSearchResult(directory: root, node: $0) }
+                    decorationHitPaths = Set(hits.map(\.path))
+                    if !hits.isEmpty { apply() }
+                }
                 let skipped = await FileSearch.run(root: root, needle: needle, session: session) { directory in
                     guard !Task.isCancelled, self.searchID == searchID else { return }
                     self.currentDirectory = directory
@@ -221,6 +268,7 @@ final class SearchViewController: TabContentViewController {
                     self.updateStatus()
                 } onHit: { hit in
                     guard !Task.isCancelled, self.searchID == searchID else { return }
+                    guard !self.decorationHitPaths.contains(hit.path) else { return }
                     self.hits.append(hit)
                     guard self.hits.count == 1 || Date().timeIntervalSince(self.lastHitsDraw) > 0.25 else { return }
                     self.lastHitsDraw = Date()
@@ -236,9 +284,27 @@ final class SearchViewController: TabContentViewController {
         }
     }
 
+    private func loadDecorations(for entries: [FileNode]) async {
+        guard !decorationsLoaded else { return }
+        folderDecorations = await SystemCapabilities.decorations(
+            in: root,
+            entries: entries.map { (name: $0.name, isDirectory: $0.kind == .directory) },
+        )
+        if !Task.isCancelled { decorationsLoaded = true }
+    }
+
+    private func matchesDecoration(_ node: FileNode, query: String) -> Bool {
+        guard !query.isEmpty, let decoration = folderDecorations[node.name] else { return false }
+        return [decoration.name, decoration.detail, decoration.applicationIdentifier]
+            .compactMap(\.self)
+            .contains { $0.localizedStandardContains(query) }
+    }
+
     private func filterFolder(_ entries: [FileNode]) {
         let arrangement = FileArrangement(showsHidden: session.showsHidden, sortKey: session.sortKey, ascending: session.sortAscending)
-        let matches = query.isEmpty ? [] : entries.filter { $0.name.localizedStandardContains(query) }
+        let matches = query.isEmpty ? [] : entries.filter {
+            $0.name.localizedStandardContains(query) || matchesDecoration($0, query: query)
+        }
         hits = arrangement.arrange(matches).map { FileSearchResult(directory: root, node: $0) }
         apply()
     }
