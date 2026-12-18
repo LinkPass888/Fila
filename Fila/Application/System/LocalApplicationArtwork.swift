@@ -184,7 +184,7 @@ private enum LocalApplicationIconRenderer {
     }
 
     private static func privateIcon(_ identifier: String, scale: CGFloat) -> UIImage? {
-        let selector = #selector(PrivateApplicationIcon._applicationIconImageForBundleIdentifier(_:format:scale:))
+        let selector = NSSelectorFromString("_applicationIconImageForBundleIdentifier:format:scale:")
         guard UIImage.responds(to: selector) else { return nil }
         return unsafeBitCast(UIImage.self, to: PrivateApplicationIcon.Type.self)
             ._applicationIconImageForBundleIdentifier(identifier, format: 0, scale: scale)
