@@ -1,10 +1,13 @@
+import Foundation
+
 public enum FilaTrash {
     public static let directoryName = ".fila-trash"
-    /// The in-process (sandboxed) backend's trash lives under /var/mobile:
-    /// the volume root (/private/var) is outside the subtrees the sandbox
-    /// escape grants, so creating the trash there fails, while /var/mobile
-    /// is granted, on the data volume, and survives reinstalling the app.
-    public static let localBase = "/var/mobile"
+    /// The in-process (sandboxed) backend's trash lives in the app's own
+    /// container: neither the volume root (/private/var) nor /var/mobile
+    /// itself is writable with the access the escape grants, and the
+    /// container is on the data volume, so moves stay same-volume renames.
+    /// It goes away with the app on uninstall or a signing change.
+    public static var localBase: String { NSHomeDirectory() + "/Library" }
     public static let originAttribute = "wiki.qaq.fila.origin"
     public static let jobAttribute = "wiki.qaq.fila.trash-job"
 

@@ -278,6 +278,7 @@ public class LocalFileBackend: FileBackend {
         if let inbox = environment.inboxDirectory { offer(.inbox, inbox, .inbox) }
         if case .local(.container) = backend {
             offer(.root, rootPath, .home, checked: false)
+            offer(.trash, trashDirectory(backend: backend), .trash, checked: false)
             return rows
         }
         offer(.root, rootPath, .root, checked: false)

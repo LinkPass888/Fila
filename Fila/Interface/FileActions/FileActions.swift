@@ -39,10 +39,9 @@ final class FileActions {
 
     static var movesToTrash: Bool { AppPreferences.shared.usesTrash && backendHasTrash }
 
-    static var backendHasTrash: Bool {
-        if case .local(reach: .container) = FileSession.shared.hello?.backend { return false }
-        return true
-    }
+    // The sandboxed backend's trash is in the app's own container, so it
+    // exists with or without the sandbox escape.
+    static var backendHasTrash: Bool { true }
 
     static func isTrash(_ directory: String) -> Bool {
         normalizedTrash().map { normalized(directory) == $0 } ?? false
