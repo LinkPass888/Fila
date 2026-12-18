@@ -60,6 +60,11 @@ final class TextViewerViewController: TabContentViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        registerForTraitChanges([UITraitUserInterfaceStyle.self, UITraitPreferredContentSizeCategory.self]) { (controller: TextViewerViewController, _) in
+            let theme = ScaledEditorTheme.theme(for: controller.traitCollection)
+            controller.textView.theme = theme
+            controller.textView.backgroundColor = theme.backgroundColor
+        }
         view.backgroundColor = .systemBackground
         buildInterface()
         loadContent()
@@ -224,15 +229,6 @@ final class TextViewerViewController: TabContentViewController {
         refreshBarItems()
     }
 
-    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        super.traitCollectionDidChange(previousTraitCollection)
-        guard previousTraitCollection?.userInterfaceStyle != traitCollection.userInterfaceStyle
-            || previousTraitCollection?.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory
-        else { return }
-        let theme = ScaledEditorTheme.theme(for: traitCollection)
-        textView.theme = theme
-        textView.backgroundColor = theme.backgroundColor
-    }
 
     private func refreshBarItems() {
         navigationItem.title = URL(fileURLWithPath: details.path).lastPathComponent

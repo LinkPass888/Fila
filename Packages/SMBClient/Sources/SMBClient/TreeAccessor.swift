@@ -11,9 +11,7 @@ public class TreeAccessor {
 
     deinit {
         let session = self.session
-        Task {
-            try await session.treeDisconnect()
-        }
+        _ = Task { try? await session.treeDisconnect() }
     }
 
     public func listDirectory(path: String, pattern: String = "*") async throws -> [File] {

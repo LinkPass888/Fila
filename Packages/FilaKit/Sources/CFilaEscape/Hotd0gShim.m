@@ -945,7 +945,10 @@ static NSDictionary *GrantFid(unsigned long long inode) {
 
 static NSString *PathForInode(unsigned long long inode, fsid_t fsid) {
     char buffer[PATH_MAX];
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
     long length = syscall(SYS_fsgetpath, buffer, sizeof(buffer), &fsid, inode);
+#pragma clang diagnostic pop
     if (length <= 0 || length >= (long)sizeof(buffer)) return nil;
     buffer[length] = 0;
     return [NSString stringWithUTF8String:buffer];
@@ -1064,7 +1067,10 @@ static NSDictionary *hd_fid_grant(NSString *path) {
         if (statfs("/private/var/mobile", &volume) == 0) {
             char buffer[PATH_MAX];
             for (unsigned long long inode = 1; inode <= 65536; inode++) {
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
                 long length = syscall(SYS_fsgetpath, buffer, sizeof(buffer), &volume.f_fsid, inode);
+#pragma clang diagnostic pop
                 if (length <= 0 || length >= (long)sizeof(buffer)) continue;
                 buffer[length] = 0;
                 if (strcmp(buffer, "/private/var/mobile/Library") == 0) {
@@ -1396,13 +1402,13 @@ NSDictionary *hd_set_file_locked(NSString *path, BOOL locked) {
                   @"detail": locked ? @"already locked" : @"already unlocked" };
     }
 
-    rc = filePath ? chflags(filePath, wanted) : -1;
+    rc = filePath ? chflags(filePath, (__uint32_t)wanted) : -1;
     if (rc != 0 && (errno == EACCES || errno == EPERM)) {
         // A stale access grant also shows up as EPERM, so renew it once.
         MarkGranted(directory, NO);
         grant = EnsureGranted(directory);
         if ([grant[@"ok"] boolValue]) {
-            rc = filePath ? chflags(filePath, wanted) : -1;
+            rc = filePath ? chflags(filePath, (__uint32_t)wanted) : -1;
         }
     }
     if (rc != 0) {

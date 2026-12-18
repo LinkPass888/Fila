@@ -243,7 +243,7 @@ final class FileBrowserViewController: BackendListViewController<FileNode>, TabC
                 let height = 84 + UIFont.preferredFont(forTextStyle: .footnote).lineHeight * 2
                 let group = NSCollectionLayoutGroup.horizontal(
                     layoutSize: .init(widthDimension: .fractionalWidth(1), heightDimension: .absolute(height)),
-                    subitem: item,
+                    repeatingSubitem: item,
                     count: columns,
                 )
                 group.interItemSpacing = .fixed(FilaUI.Spacing.small)

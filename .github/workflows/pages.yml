@@ -43,11 +43,11 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: main
       - name: Check out the shared depiction updater
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: owngoal-dev/owngoal-packages
           ref: ef579aeebc7fe0ca1ba1165a1749665237c3a258

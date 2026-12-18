@@ -55,12 +55,12 @@ final class FileSharingViewController: UIViewController {
         }
         dataSource.installGroupedHeadersAndFooters(
             header: { section, view in
-                var content = UIListContentConfiguration.groupedHeader()
+                var content = UIListContentConfiguration.header()
                 content.text = section.flatMap(Self.header)
                 view.contentConfiguration = content
             },
             footer: { section, view in
-                var content = UIListContentConfiguration.groupedFooter()
+                var content = UIListContentConfiguration.footer()
                 content.text = section.flatMap(Self.footer)
                 view.contentConfiguration = content
             },
@@ -289,6 +289,9 @@ private final class QRCodeCell: UICollectionViewListCell {
 
     override init(frame: CGRect) {
         super.init(frame: frame)
+        registerForTraitChanges([UITraitDisplayScale.self]) { (cell: QRCodeCell, _) in
+            cell.drawCode()
+        }
         contentView.addSubview(imageView)
         contentView.addSubview(label)
         imageView.snp.makeConstraints {
@@ -311,10 +314,6 @@ private final class QRCodeCell: UICollectionViewListCell {
         drawCode()
     }
 
-    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        super.traitCollectionDidChange(previousTraitCollection)
-        if previousTraitCollection?.displayScale != traitCollection.displayScale { drawCode() }
-    }
 
     private func drawCode() {
         let scale = traitCollection.displayScale

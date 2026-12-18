@@ -147,6 +147,9 @@ private final class PermissionGroupCell: UITableViewCell {
 
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (cell: PermissionGroupCell, _) in
+            cell.choices.axis = cell.traitCollection.preferredContentSizeCategory.isAccessibilityCategory ? .vertical : .horizontal
+        }
         selectionStyle = .none
         titleLabel.do {
             $0.font = .preferredFont(forTextStyle: .subheadline)
@@ -169,10 +172,6 @@ private final class PermissionGroupCell: UITableViewCell {
     @available(*, unavailable)
     required init?(coder _: NSCoder) { fatalError("init(coder:) is not used") }
 
-    override func traitCollectionDidChange(_ previous: UITraitCollection?) {
-        super.traitCollectionDidChange(previous)
-        choices.axis = traitCollection.preferredContentSizeCategory.isAccessibilityCategory ? .vertical : .horizontal
-    }
 
     func configure(title: String, permissions: [(String, Bool)], change: @escaping (Int) -> Void) {
         titleLabel.text = title

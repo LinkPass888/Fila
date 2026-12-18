@@ -14,7 +14,7 @@ final class LogViewController: UIViewController {
 
     private let session = FileSession.shared
     private let search = UISearchController(searchResultsController: nil)
-    private let droppedNotice = UIListContentView(configuration: .groupedFooter())
+    private let droppedNotice = UIListContentView(configuration: .footer())
 
     private var collectionView: UICollectionView!
     private var dataSource: UICollectionViewDiffableDataSource<Int, FilaLog.Record>!
@@ -46,6 +46,9 @@ final class LogViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (controller: LogViewController, _) in
+            controller.collectionView?.setCollectionViewLayout(controller.makeLayout(), animated: false)
+        }
         view.backgroundColor = .systemBackground
 
         collectionView = UICollectionView(frame: .zero, collectionViewLayout: makeLayout()).then {
@@ -101,11 +104,6 @@ final class LogViewController: UIViewController {
         timer = nil
     }
 
-    override func traitCollectionDidChange(_ previous: UITraitCollection?) {
-        super.traitCollectionDidChange(previous)
-        guard traitCollection.preferredContentSizeCategory != previous?.preferredContentSizeCategory else { return }
-        collectionView.setCollectionViewLayout(makeLayout(), animated: false)
-    }
 
     private func makeLayout() -> UICollectionViewLayout {
         rowHeight = LogRowCell.height()
@@ -218,7 +216,7 @@ final class LogViewController: UIViewController {
     }
 
     private func updateDroppedNotice() {
-        var content = UIListContentConfiguration.groupedFooter()
+        var content = UIListContentConfiguration.footer()
         content.text = daemonDropped == 0 ? nil : String(format: String(localized: "%lld earlier lines from filad were discarded."), Int64(daemonDropped))
         droppedNotice.configuration = content
         droppedNotice.isHidden = daemonDropped == 0

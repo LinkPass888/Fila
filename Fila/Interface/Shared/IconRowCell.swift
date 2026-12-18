@@ -24,6 +24,9 @@ final class IconRowCell: UICollectionViewListCell {
 
     override init(frame: CGRect) {
         super.init(frame: frame)
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (cell: IconRowCell, _) in
+            cell.applyContentSizeCategory()
+        }
         build()
     }
 
@@ -112,10 +115,6 @@ final class IconRowCell: UICollectionViewListCell {
         accessibilityTraits = .button
     }
 
-    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        super.traitCollectionDidChange(previousTraitCollection)
-        applyContentSizeCategory()
-    }
 
     private func applyContentSizeCategory() {
         let stacks = traitCollection.preferredContentSizeCategory.isAccessibilityCategory

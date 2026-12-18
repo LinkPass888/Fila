@@ -39,7 +39,7 @@ final class LogRowCell: UICollectionViewCell {
             $0.trailing.bottom.equalToSuperview()
             $0.height.equalTo(1 / traitCollection.displayScale)
         }
-        backgroundConfiguration = .listPlainCell()
+        backgroundConfiguration = .listCell()
         isAccessibilityElement = true
         accessibilityTraits = .button
     }
@@ -65,7 +65,7 @@ final class LogRowCell: UICollectionViewCell {
         if record.level != .info { metadata.append(record.level.tag) }
         metaLabel.text = metadata.joined(separator: " · ")
         metaLabel.textColor = record.level >= .warning ? color.withAlphaComponent(0.8) : .tertiaryLabel
-        var background = UIBackgroundConfiguration.listPlainCell()
+        var background = UIBackgroundConfiguration.listCell()
         background.backgroundColor = record.level >= .warning ? color.withAlphaComponent(0.06) : .systemBackground
         backgroundConfiguration = background
         accessibilityLabel = LogViewController.exportLine(record)

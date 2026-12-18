@@ -49,13 +49,13 @@ final class TransfersViewController: UIViewController {
         }
         dataSource.installGroupedHeadersAndFooters(
             header: { section, view in
-                var content = UIListContentConfiguration.groupedHeader()
+                var content = UIListContentConfiguration.header()
                 content.text = section == .running ? String(localized: "In Progress") : String(localized: "Recent")
                 view.contentConfiguration = content
                 view.accessibilityTraits = .header
             },
             footer: { section, view in
-                var content = UIListContentConfiguration.groupedFooter()
+                var content = UIListContentConfiguration.footer()
                 content.text = section == .running ? String(localized: "Tasks stop if you close Fila.") : nil
                 view.contentConfiguration = content
             },

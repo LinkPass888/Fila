@@ -153,14 +153,14 @@ final class PropertiesViewController: TabContentViewController {
         let path = details.path
         folderTask = Task { [weak self] in
             let totals = await FolderSize.count(path, session: .shared) { totals in
-                guard let self, !Task.isCancelled, details.path == path else { return }
-                folderTotals = totals
-                rebuild(animated: false)
+                guard let self, !Task.isCancelled, self.details.path == path else { return }
+                self.folderTotals = totals
+                self.rebuild(animated: false)
             }
-            guard let self, !Task.isCancelled, details.path == path, let totals else { return }
-            folderTotals = totals
-            folderTask = nil
-            rebuild(animated: false)
+            guard let self, !Task.isCancelled, self.details.path == path, let totals else { return }
+            self.folderTotals = totals
+            self.folderTask = nil
+            self.rebuild(animated: false)
         }
     }
 

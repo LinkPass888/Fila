@@ -21,7 +21,10 @@ else
     cat "$log"
 fi
 
-error_pattern='(^|[[:space:]])error:|^\*\* (BUILD|TEST|ARCHIVE|CLEAN|ANALYZE) FAILED \*\*|^Testing failed:|^Failing tests:'
+# Anchor on real diagnostics (file:line:col: error:, tool: error:, or a bare
+# leading error:) so prose like git's "skipping cache due to an error:" in a
+# script phase does not fail an otherwise successful build.
+error_pattern='^error:|^fatal error:|:[0-9]+:[0-9]+: (fatal )?error:|^[A-Za-z0-9_.-]+: (fatal )?error:|^\*\* (BUILD|TEST|ARCHIVE|CLEAN|ANALYZE) FAILED \*\*|^Testing failed:|^Failing tests:'
 errors_in_log=0
 if grep -En "$error_pattern" "$log" >/dev/null 2>&1; then
     errors_in_log=1

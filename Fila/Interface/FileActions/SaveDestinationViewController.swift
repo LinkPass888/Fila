@@ -251,7 +251,7 @@ final class SaveDestinationViewController: UIViewController {
                         if let types = self.selection.fileTypes {
                             return node.kind == .regular && types.contains((node.name as NSString).pathExtension.lowercased())
                         }
-                        return selection.picksFiles
+                        return self.selection.picksFiles
                     })
                 } while cursor != 0
                 guard let self, !Task.isCancelled else { return }
@@ -270,10 +270,10 @@ final class SaveDestinationViewController: UIViewController {
                 availability = .ready
                 rememberDirectory()
                 if folders.isEmpty {
-                    let title: String = if selection.fileTypes != nil {
+                    let title: String = if self.selection.fileTypes != nil {
                         String(localized: "No audio files. Choose a different folder.")
                     } else {
-                        selection.picksFiles
+                        self.selection.picksFiles
                             ? String(localized: "This folder is empty. You can still choose it.")
                             : String(localized: "No subfolders. You can still save here.")
                     }

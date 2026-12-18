@@ -77,6 +77,14 @@ final class OperationCoverViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self, UITraitDisplayScale.self]) { (controller: OperationCoverViewController, previous) in
+            if previous.preferredContentSizeCategory != controller.traitCollection.preferredContentSizeCategory {
+                controller.cancelButton.setNeedsUpdateConfiguration()
+            }
+            if previous.displayScale != controller.traitCollection.displayScale {
+                controller.separatorHeight?.update(offset: 1 / max(controller.traitCollection.displayScale, 1))
+            }
+        }
         build()
         update()
         observation = source.changes.receive(on: DispatchQueue.main).sink { [weak self] _ in self?.update() }
@@ -96,15 +104,6 @@ final class OperationCoverViewController: UIViewController {
         dismissed?()
     }
 
-    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        super.traitCollectionDidChange(previousTraitCollection)
-        if previousTraitCollection?.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory {
-            cancelButton.setNeedsUpdateConfiguration()
-        }
-        if previousTraitCollection?.displayScale != traitCollection.displayScale {
-            separatorHeight?.update(offset: 1 / max(traitCollection.displayScale, 1))
-        }
-    }
 
     private func build() {
         view.backgroundColor = AlertControllerConfiguration.backgroundColor.withAlphaComponent(0.5)

@@ -27,6 +27,10 @@ final class HexViewerViewController: TabContentViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (controller: HexViewerViewController, _) in
+            controller.table.reloadData()
+            controller.view.setNeedsLayout()
+        }
         view.backgroundColor = .systemBackground
         table.do {
             $0.dataSource = self
@@ -78,13 +82,6 @@ final class HexViewerViewController: TabContentViewController {
         }
     }
 
-    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        super.traitCollectionDidChange(previousTraitCollection)
-        if previousTraitCollection?.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory {
-            table.reloadData()
-            view.setNeedsLayout()
-        }
-    }
 
     private func bytes(forRow row: Int) -> Data {
         let offset = Int64(row) * Int64(bytesPerRow)

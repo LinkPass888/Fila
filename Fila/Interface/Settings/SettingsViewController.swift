@@ -54,12 +54,12 @@ final class SettingsViewController: UIViewController {
         }
         dataSource.installGroupedHeadersAndFooters(
             header: { section, view in
-                var content = UIListContentConfiguration.groupedHeader()
+                var content = UIListContentConfiguration.header()
                 content.text = section.flatMap(Self.header)
                 view.contentConfiguration = content
             },
             footer: { [weak self] section, view in
-                var content = UIListContentConfiguration.groupedFooter()
+                var content = UIListContentConfiguration.footer()
                 content.text = section.flatMap { self?.footer(for: $0) }
                 if section == .branding {
                     content.text = "OwnGoal Studio × AI"

@@ -19,7 +19,9 @@ enum DirectoryReader {
 
         func makeAsyncIterator() -> AsyncIterator { AsyncIterator(path: path, session: session, link: link) }
 
-        final class AsyncIterator: AsyncIteratorProtocol {
+        // @unchecked Sendable: next() is only ever driven by one consumer
+        // at a time, and deinit runs after the last next() has returned.
+        final class AsyncIterator: AsyncIteratorProtocol, @unchecked Sendable {
             let path: String
             let session: FileSession
             let link: any LocalFileAccess

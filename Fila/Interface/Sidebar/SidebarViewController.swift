@@ -192,7 +192,7 @@ final class SidebarViewController: UIViewController {
         let row = UICollectionView.CellRegistration<IconRowCell, Item> { [weak self] cell, _, item in
             self?.configure(cell, for: item)
             cell.configurationUpdateHandler = { cell, state in
-                var background = UIBackgroundConfiguration.listGroupedCell().updated(for: state)
+                var background = UIBackgroundConfiguration.listCell().updated(for: state)
                 if state.isSelected || state.isHighlighted {
                     background.backgroundColorTransformer = nil
                     background.backgroundColor = UIColor.tintColor.withAlphaComponent(FilaUI.selectionTintAlpha)
@@ -201,7 +201,7 @@ final class SidebarViewController: UIViewController {
             }
         }
         let header = UICollectionView.CellRegistration<UICollectionViewListCell, Section> { cell, _, section in
-            var content = UIListContentConfiguration.sidebarHeader()
+            var content = UIListContentConfiguration.header()
             content.text = section.title
             cell.contentConfiguration = content
             cell.accessories = [.outlineDisclosure(options: .init(style: .header))]

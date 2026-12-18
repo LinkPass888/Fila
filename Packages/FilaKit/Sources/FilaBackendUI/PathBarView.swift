@@ -72,6 +72,9 @@
 
         override public init(frame: CGRect) {
             super.init(frame: frame)
+            registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (view: PathBarView, _) in
+                if !view.shown.isEmpty { view.setCrumbs(view.shown) }
+            }
             showsHorizontalScrollIndicator = false
             contentInsetAdjustmentBehavior = .never
             marker.do {
@@ -239,11 +242,5 @@
             return min(end, max(0, glyph.minX))
         }
 
-        override public func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-            super.traitCollectionDidChange(previousTraitCollection)
-            guard previousTraitCollection?.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory,
-                  !shown.isEmpty else { return }
-            setCrumbs(shown)
-        }
     }
 #endif

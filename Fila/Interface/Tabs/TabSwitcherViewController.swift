@@ -54,7 +54,7 @@ final class TabSwitcherViewController: UIViewController {
             let minimum: CGFloat = environment.traitCollection.preferredContentSizeCategory.isAccessibilityCategory ? 280 : 160
             let columns = max(1, Int((width + spacing) / (minimum + spacing)))
             let size = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: .estimated(230))
-            let group = NSCollectionLayoutGroup.horizontal(layoutSize: size, subitem: NSCollectionLayoutItem(layoutSize: size), count: columns)
+            let group = NSCollectionLayoutGroup.horizontal(layoutSize: size, repeatingSubitem: NSCollectionLayoutItem(layoutSize: size), count: columns)
             group.interItemSpacing = .fixed(spacing)
             return NSCollectionLayoutSection(group: group).then {
                 $0.interGroupSpacing = spacing
@@ -241,6 +241,9 @@ private final class TabCardCell: UICollectionViewCell {
 
     override init(frame: CGRect) {
         super.init(frame: frame)
+        registerForTraitChanges([UITraitUserInterfaceStyle.self, UITraitAccessibilityContrast.self]) { (cell: TabCardCell, _) in
+            cell.updateBorder()
+        }
         contentView.backgroundColor = .secondarySystemGroupedBackground
         contentView.layer.cornerRadius = TabSwitcherViewController.cardCornerRadius
         contentView.clipsToBounds = true
@@ -303,10 +306,6 @@ private final class TabCardCell: UICollectionViewCell {
         updateBorder()
     }
 
-    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        super.traitCollectionDidChange(previousTraitCollection)
-        updateBorder()
-    }
 
     private func updateBorder() {
         let current = accessibilityTraits.contains(.selected)

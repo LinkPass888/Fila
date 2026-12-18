@@ -40,7 +40,7 @@ jobs:
       contents: write
       actions: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       # The newest run on the commit that a push or a dispatch started; a pull
       # request's run names its packages for the merge commit, not this one.
       - name: Wait for CI on the tagged commit

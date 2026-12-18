@@ -26,7 +26,7 @@
         private let onProcessExit: TerminalExitHandler?
         private let pump = PumpBox()
         private lazy var terminalView = TerminalView(frame: .zero)
-        private let sessionNotice = UIListContentView(configuration: .groupedFooter())
+        private let sessionNotice = UIListContentView(configuration: .footer())
         private let requestedUser: TerminalUser
         private var terminalIdentifier: TerminalIdentifier?
         private var hasStarted = false
@@ -321,7 +321,7 @@
         }
 
         private func showSessionNotice(_ text: String) {
-            var content = UIListContentConfiguration.groupedFooter()
+            var content = UIListContentConfiguration.footer()
             content.text = text
             sessionNotice.configuration = content
         }

@@ -120,7 +120,7 @@ final class SearchViewController: TabContentViewController {
         let footer = UICollectionView.SupplementaryRegistration<UICollectionViewListCell>(
             elementKind: UICollectionView.elementKindSectionFooter,
         ) { [weak self] cell, _, _ in
-            var content = UIListContentConfiguration.plainFooter()
+            var content = UIListContentConfiguration.footer()
             content.text = self?.footerText
             cell.contentConfiguration = content
         }
@@ -203,9 +203,9 @@ final class SearchViewController: TabContentViewController {
             if !decorationsLoaded {
                 walk = Task { [weak self] in
                     guard let self, !Task.isCancelled, self.searchID == searchID else { return }
-                    await loadDecorations(for: folderEntries)
+                    await self.loadDecorations(for: folderEntries)
                     guard !Task.isCancelled, self.searchID == searchID else { return }
-                    filterFolder(folderEntries)
+                    self.filterFolder(folderEntries)
                 }
             }
             return
@@ -217,20 +217,20 @@ final class SearchViewController: TabContentViewController {
             guard let self, !Task.isCancelled, self.searchID == searchID else { return }
             if scope == .folder {
                 do {
-                    for try await page in DirectoryReader.pages(in: root, session: session) {
+                    for try await page in DirectoryReader.pages(in: self.root, session: self.session) {
                         guard !Task.isCancelled, self.searchID == searchID else { return }
-                        guard page.count <= DirectoryReader.maximumEntryCount - loadingFolderEntries.count else {
-                            throw FilaFailure(errno: E2BIG, path: root)
+                        guard page.count <= DirectoryReader.maximumEntryCount - self.loadingFolderEntries.count else {
+                            throw FilaFailure(errno: E2BIG, path: self.root)
                         }
-                        loadingFolderEntries.append(contentsOf: page)
-                        filterFolder(loadingFolderEntries)
+                        self.loadingFolderEntries.append(contentsOf: page)
+                        self.filterFolder(self.loadingFolderEntries)
                     }
                     guard !Task.isCancelled, self.searchID == searchID else { return }
-                    folderEntries = loadingFolderEntries
-                    loadingFolderEntries = []
-                    await loadDecorations(for: folderEntries ?? [])
+                    self.folderEntries = self.loadingFolderEntries
+                    self.loadingFolderEntries = []
+                    await self.loadDecorations(for: self.folderEntries ?? [])
                     guard !Task.isCancelled, self.searchID == searchID else { return }
-                    filterFolder(folderEntries ?? [])
+                    self.filterFolder(self.folderEntries ?? [])
                 } catch let failure as FilaFailure {
                     guard !Task.isCancelled, self.searchID == searchID else { return }
                     self.failure = FailureText.summary(for: failure)
@@ -240,27 +240,27 @@ final class SearchViewController: TabContentViewController {
                 // query can only match through their decorations. Surface
                 // direct-child decoration matches ahead of the walk and keep
                 // the walk from reporting the same container twice.
-                decorationHitPaths = []
-                if folderEntries == nil {
+                self.decorationHitPaths = []
+                if self.folderEntries == nil {
                     var entries: [FileNode] = []
                     do {
-                        for try await page in DirectoryReader.pages(in: root, session: session) {
+                        for try await page in DirectoryReader.pages(in: self.root, session: self.session) {
                             guard !Task.isCancelled, self.searchID == searchID else { return }
                             guard page.count <= DirectoryReader.maximumEntryCount - entries.count else { break }
                             entries.append(contentsOf: page)
                         }
-                        folderEntries = entries
+                        self.folderEntries = entries
                     } catch {}
                 }
-                if let folderEntries {
-                    await loadDecorations(for: folderEntries)
+                if let folderEntries = self.folderEntries {
+                    await self.loadDecorations(for: folderEntries)
                     guard !Task.isCancelled, self.searchID == searchID else { return }
-                    let decorated = folderEntries.filter { matchesDecoration($0, query: needle) }
-                    hits = decorated.map { FileSearchResult(directory: root, node: $0) }
-                    decorationHitPaths = Set(hits.map(\.path))
-                    if !hits.isEmpty { apply() }
+                    let decorated = folderEntries.filter { self.matchesDecoration($0, query: needle) }
+                    self.hits = decorated.map { FileSearchResult(directory: self.root, node: $0) }
+                    self.decorationHitPaths = Set(self.hits.map(\.path))
+                    if !self.hits.isEmpty { self.apply() }
                 }
-                let skipped = await FileSearch.run(root: root, needle: needle, session: session) { directory in
+                let skipped = await FileSearch.run(root: self.root, needle: needle, session: self.session) { directory in
                     guard !Task.isCancelled, self.searchID == searchID else { return }
                     self.currentDirectory = directory
                     guard Date().timeIntervalSince(self.lastProgressDraw) > 0.2 else { return }
@@ -275,12 +275,12 @@ final class SearchViewController: TabContentViewController {
                     self.apply()
                 }
                 guard !Task.isCancelled, self.searchID == searchID else { return }
-                skippedLinks = skipped
+                self.skippedLinks = skipped
             }
             guard !Task.isCancelled, self.searchID == searchID else { return }
-            walk = nil
-            isSearching = false
-            apply()
+            self.walk = nil
+            self.isSearching = false
+            self.apply()
         }
     }
 
